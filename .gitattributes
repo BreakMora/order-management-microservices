@@ -1,0 +1,7 @@
+# Se despliega en Ubuntu Server (Linux): scripts y archivos de Docker siempre con LF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.pdf binary

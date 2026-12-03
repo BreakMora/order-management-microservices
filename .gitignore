@@ -1,0 +1,26 @@
+# Build
+target/
+build/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Entorno / secretos (nunca al repo)
+.env
+*.env.local
+
+# Reportes
+allure-results/
+allure-report/
+
+# SO
+.DS_Store
+Thumbs.db
