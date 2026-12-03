@@ -1,0 +1,99 @@
+# Sistema de Gestión de Pedidos. Antes: mvnw.cmd -DskipTests package  (los Dockerfile solo copian el jar)
+# Presupuesto de RAM: 6 JVM x 320m + Postgres 256m + Mailpit 64m  =  ~2.2 GB (VM de >= 4 GB)
+
+x-java: &java
+  build:
+    context: .
+  restart: unless-stopped
+  mem_limit: 320m
+  environment: &java-env
+    JAVA_TOOL_OPTIONS: "-Xmx192m -Xss512k -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+  networks: [pedidos]
+
+x-health: &health
+  interval: 15s
+  timeout: 5s
+  retries: 10
+  start_period: 60s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=60"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [pedidos]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [pedidos]
+
+  user-service:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: user-service }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/user_db
+      DB_USER: user_svc
+      DB_PASSWORD: ${USER_DB_PASSWORD:?}
+      AUTH_SERVICE_URL: http://auth-service:8081
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+
+  auth-service:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: auth-service }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DB_USER: auth_svc
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:?}
+      USER_SERVICE_URL: http://user-service:8082
+      JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET (>= 32 caracteres) en .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@pedidos.local}
+    depends_on:
+      postgres: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+
+networks:
+  pedidos:
+
+volumes:
+  pgdata:
