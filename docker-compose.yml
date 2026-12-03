@@ -92,6 +92,22 @@ services:
       <<: *health
       test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
 
+  product-service:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: product-service }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/product_db
+      DB_USER: product_svc
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
+
 networks:
   pedidos:
 
