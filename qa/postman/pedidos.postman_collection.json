@@ -1,0 +1,2355 @@
+{
+  "info": {
+    "name": "Pedidos - API v1 (QA)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Flujo feliz y negativos principales. Cada request lleva el ID TC-xx de qa/PLAN_DE_PRUEBAS.md. Requiere adminUsername/adminPassword en el environment (ver README)."
+  },
+  "item": [
+    {
+      "name": "0 Preparación y autenticación",
+      "item": [
+        {
+          "name": "TC-03 Login admin (variables de entorno)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('sfx')){pm.collectionVariables.set('sfx',String(Date.now()).slice(-9));}pm.test('adminUsername/adminPassword definidos',()=>{pm.expect(pm.environment.get('adminUsername')).to.be.ok;pm.expect(pm.environment.get('adminPassword')).to.be.ok;});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('rol ADMIN',()=>{pm.expect(J().role).to.eql('ADMIN');pm.expect(J().tokenType).to.eql('Bearer');});pm.collectionVariables.set('tokenAdmin',J().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{adminUsername}}\",\"password\":\"{{adminPassword}}\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-01 Registrar usuario A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.test('userId y username',()=>{pm.expect(J()).to.have.property('userId');pm.expect(J().username).to.eql('qa_a_'+pm.collectionVariables.get('sfx'));});pm.collectionVariables.set('userAId',J().userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_a_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-a1!\",\n  \"name\": \"QA a\",\n  \"email\": \"qa_a_{{sfx}}@example.test\",\n  \"phone\": \"+50760000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-04 Registrar username duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 409',()=>pm.response.to.have.status(409));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(409);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_a_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-a1!\",\n  \"name\": \"QA a\",\n  \"email\": \"qa_a_{{sfx}}@example.test\",\n  \"phone\": \"+50760000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-06 Registro con campos faltantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 400',()=>pm.response.to.have.status(400));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(400);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"x_{{sfx}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-02 Login usuario A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('token Bearer rol USER',()=>{const j=J();pm.expect(j.tokenType).to.eql('Bearer');pm.expect(j.role).to.eql('USER');pm.expect(j.expiresIn).to.be.above(0);});pm.collectionVariables.set('tokenA',J().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_a_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-a1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-07 Login con contraseña incorrecta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_a_{{sfx}}\",\n  \"password\": \"incorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP registrar usuario B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.test('userId y username',()=>{pm.expect(J()).to.have.property('userId');pm.expect(J().username).to.eql('qa_b_'+pm.collectionVariables.get('sfx'));});pm.collectionVariables.set('userBId',J().userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_b_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-b1!\",\n  \"name\": \"QA b\",\n  \"email\": \"qa_b_{{sfx}}@example.test\",\n  \"phone\": \"+50760000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP login usuario B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('token Bearer rol USER',()=>{const j=J();pm.expect(j.tokenType).to.eql('Bearer');pm.expect(j.role).to.eql('USER');pm.expect(j.expiresIn).to.be.above(0);});pm.collectionVariables.set('tokenB',J().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_b_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-b1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP registrar usuario C",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.test('userId y username',()=>{pm.expect(J()).to.have.property('userId');pm.expect(J().username).to.eql('qa_c_'+pm.collectionVariables.get('sfx'));});pm.collectionVariables.set('userCId',J().userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_c_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-c1!\",\n  \"name\": \"QA c\",\n  \"email\": \"qa_c_{{sfx}}@example.test\",\n  \"phone\": \"+50760000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP login usuario C",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('token Bearer rol USER',()=>{const j=J();pm.expect(j.tokenType).to.eql('Bearer');pm.expect(j.role).to.eql('USER');pm.expect(j.expiresIn).to.be.above(0);});pm.collectionVariables.set('tokenC',J().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_c_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-c1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 Productos",
+      "item": [
+        {
+          "name": "TC-36 ADMIN crea producto p1 (10.50)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('p1',J().id);pm.test('precio',()=>pm.expect(Number(J().price)).to.eql(10.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"P1-{{sfx}}\",\n  \"description\": \"producto de prueba QA\",\n  \"price\": 10.5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP crear producto p2 (3.25)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('p2',J().id);pm.test('precio',()=>pm.expect(Number(J().price)).to.eql(3.25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"P2-{{sfx}}\",\n  \"description\": \"producto de prueba QA\",\n  \"price\": 3.25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP crear producto p3 (se desactivará)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('p3',J().id);pm.test('precio',()=>pm.expect(Number(J().price)).to.eql(7));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"P3-{{sfx}}\",\n  \"description\": \"producto de prueba QA\",\n  \"price\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-37 USER crea producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"x\",\n  \"description\": \"x\",\n  \"price\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-38 Producto con precio 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 400',()=>pm.response.to.have.status(400));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(400);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cero\",\n  \"description\": \"x\",\n  \"price\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-41 USER lista productos activos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('contiene p1',()=>pm.expect(LIST(J()).map(p=>String(p.id))).to.include(String(pm.collectionVariables.get('p1'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-42 Consultar producto por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('id',()=>pm.expect(String(J().id)).to.eql(String(pm.collectionVariables.get('p1'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{p1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{p1}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-43 Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 404',()=>pm.response.to.have.status(404));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(404);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{missingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-44 ADMIN actualiza producto p2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('descripción',()=>pm.expect(J().description).to.eql('editado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"P2-{{sfx}}\",\n  \"description\": \"editado\",\n  \"price\": 3.25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{p2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{p2}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-46 ADMIN desactiva p3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 204',()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{p3}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{p3}}",
+                "deactivate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-46b p3 ya no se lista a USER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('sin p3',()=>pm.expect(LIST(J()).map(p=>String(p.id))).to.not.include(String(pm.collectionVariables.get('p3'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-46c ADMIN con ?all=true ve p3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('con p3',()=>pm.expect(LIST(J()).map(p=>String(p.id))).to.include(String(pm.collectionVariables.get('p3'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?all=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "all",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Seguridad transversal",
+      "item": [
+        {
+          "name": "TC-10 GET /api/users sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-11 GET /api/products sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-12 GET /api/orders sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-14 Token malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer abc.def.ghi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-17 USER con X-User-Role falso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-18 /internal/users/{id} vía Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('no es 2xx',()=>pm.expect(pm.response.code).to.be.at.least(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/users/{{userAId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "users",
+                "{{userAId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-19 /internal/products/{id} vía Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('no es 2xx',()=>pm.expect(pm.response.code).to.be.at.least(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/products/{{p1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "products",
+                "{{p1}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-20 POST /internal/notifications vía Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('no es 2xx',()=>pm.expect(pm.response.code).to.be.at.least(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"orderId\": 1,\n  \"event\": \"X\",\n  \"status\": \"SENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/internal/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "notifications"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 Usuarios",
+      "item": [
+        {
+          "name": "TC-24 ADMIN lista usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('lista',()=>pm.expect(LIST(J()).length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-25 USER lista usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-26 USER consulta su perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('sin password',()=>pm.expect(J()).to.not.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userAId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userAId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-27 USER consulta perfil ajeno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userBId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userBId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-29 USER actualiza su perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('nombre',()=>pm.expect(J().name).to.eql('QA a editado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA a editado\",\n  \"email\": \"qa_a_{{sfx}}@example.test\",\n  \"phone\": \"+50761111111\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userAId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userAId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-31 Usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 404',()=>pm.response.to.have.status(404));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(404);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{missingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-33 ADMIN desactiva usuario C",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 204',()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userCId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userCId}}",
+                "deactivate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-34 Usuario desactivado no inicia sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_c_{{sfx}}\",\n  \"password\": \"Pw-{{sfx}}-c1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Pedidos",
+      "item": [
+        {
+          "name": "TC-49 USER crea pedido válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('oA',J().id);const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort()).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{p1}},\"quantity\":2},{\"productId\":{{p2}},\"quantity\":1}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP USER B crea pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('oB',J().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{p2}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-50 Pedido sin ítems (RN-04)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 400',()=>pm.response.to.have.status(400));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(400);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-52 Cantidad 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 400',()=>pm.response.to.have.status(400));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(400);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{p1}},\"quantity\":0}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-54 Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 404',()=>pm.response.to.have.status(404));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(404);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{missingId}},\"quantity\":1}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-55 Producto desactivado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('no es 2xx',()=>pm.expect(pm.response.code).to.be.at.least(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{p3}},\"quantity\":1}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-57 Crear pedido sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{p1}},\"quantity\":1}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-58 USER lista solo sus pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));const ids=LIST(J()).map(o=>String(o.id));pm.test('incluye el propio y no el ajeno',()=>{pm.expect(ids).to.include(String(pm.collectionVariables.get('oA')));pm.expect(ids).to.not.include(String(pm.collectionVariables.get('oB')));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-59 ADMIN lista todos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));const ids=LIST(J()).map(o=>String(o.id));pm.test('incluye ambos',()=>{pm.expect(ids).to.include(String(pm.collectionVariables.get('oA')));pm.expect(ids).to.include(String(pm.collectionVariables.get('oB')));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-60 USER consulta su pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('detalle',()=>{pm.expect(J().items).to.have.lengthOf(2);pm.expect(J()).to.have.property('total');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-61 USER consulta pedido de otro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oB}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-63 Pedido inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 404',()=>pm.response.to.have.status(404));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(404);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{missingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 Estados del pedido",
+      "item": [
+        {
+          "name": "TC-65 USER cambia el estado (RN-06)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-69 CREATED a SHIPPED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 409',()=>pm.response.to.have.status(409));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(409);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHIPPED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-75 Estado inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 400',()=>pm.response.to.have.status(400));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(400);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FOO\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-66a CREATED a CONFIRMED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('CONFIRMED',()=>pm.expect(J().status).to.eql('CONFIRMED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-66b CONFIRMED a SHIPPED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('SHIPPED',()=>pm.expect(J().status).to.eql('SHIPPED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHIPPED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-66c SHIPPED a DELIVERED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('DELIVERED',()=>pm.expect(J().status).to.eql('DELIVERED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oA}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oA}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP pedido a cancelar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('oC',J().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{p2}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP cancelar (CREATED a CANCELLED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));pm.test('CANCELLED',()=>pm.expect(J().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oC}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oC}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-73 CANCELLED a CONFIRMED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 409',()=>pm.response.to.have.status(409));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(409);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{oC}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{oC}}",
+                "status"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 Notificaciones",
+      "item": [
+        {
+          "name": "TC-77 Notificación al crear pedido (reintenta hasta 6 veces)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t=Date.now();while(Date.now()-t<1000){}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));const n77=Number(pm.collectionVariables.get('n77')||0);const lst=LIST(J());const found=lst.some(n=>String(n.orderId)===String(pm.collectionVariables.get('oA')));if(!found&&n77<6){pm.collectionVariables.set('n77',n77+1);postman.setNextRequest(pm.info.requestName);}pm.test('notificación de creación SENT',()=>{pm.expect(found).to.be.true;pm.expect(lst.some(n=>n.status==='SENT')).to.be.true;});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?orderId={{oA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "orderId",
+                  "value": "{{oA}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-79 USER consulta notificaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

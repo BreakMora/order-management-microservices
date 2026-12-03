@@ -24,3 +24,5 @@ allure-report/
 # SO
 .DS_Store
 Thumbs.db
+qa/postman/reports/
+qa/api-tests/target/
