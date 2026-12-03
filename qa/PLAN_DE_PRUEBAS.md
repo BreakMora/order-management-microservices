@@ -205,3 +205,4 @@ Columnas de automatización: **N** = colección Newman, **J** = REST Assured.
 | A-10 | Numeración RF/CU de la Tarea #2 no está en el repo | Trazabilidad por área; se completa al recibir la Tarea #2 |
 | A-11 | Campo para el estado en `notifications` y para el pedido (`orderId`, `event`, `status`) | Según `POST /internal/notifications`; se leen `orderId` y `status` |
 | A-12 | Unicidad de email: el contrato dice "duplicado (username/email)" pero RN no lo detalla | 409 en ambos |
+| A-13 | Tipo de los ids (numérico vs UUID) no definido | Se usa `999999999` como id inexistente (`MISSING_ID`); si los ids son UUID, ajustar y las pruebas 404 darán 400 |
