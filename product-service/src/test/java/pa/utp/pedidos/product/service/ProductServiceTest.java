@@ -57,7 +57,14 @@ class ProductServiceTest {
         when(repo.findAll()).thenReturn(List.of(product(1, true), product(2, false)));
 
         assertThat(service.list(ADMIN, true)).hasSize(2);
-        status(() -> service.list(USER, true), HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void listAllDeUserSeIgnoraYDevuelveSoloActivos() {
+        when(repo.findByActiveTrueOrderById()).thenReturn(List.of(product(1, true)));
+
+        assertThat(service.list(USER, true)).hasSize(1);
+        verify(repo, never()).findAll();
     }
 
     @Test
