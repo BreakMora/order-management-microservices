@@ -79,10 +79,18 @@ El README tiene una prueba rápida con curl (login, crear producto y pedido).
 | `common/` | Formato de error y utilidades compartidas |
 | `docs/` | Requerimientos, decisiones y contrato de la API |
 | `qa/` | Plan de pruebas, colección Newman y pruebas REST Assured |
-| `frontend/` | (pendiente) El frontend va en su propia carpeta en la raíz |
+| `frontend/` | **Todo el frontend** (cualquier framework). Lee primero [`frontend/README.md`](frontend/README.md) |
 
-El frontend solo debe hablar con el Gateway (`http://localhost:8080/api/...`). Los
-endpoints, roles y códigos de error están en `docs/CONTRATO_API.md`.
+### Frontend
+
+- Todo el código del front va dentro de `frontend/`, con su propio `package.json`. No se
+  crean carpetas de front en otro lugar ni otro repositorio.
+- El front llama siempre a rutas relativas `/api/...`, nunca a `http://localhost:8080`.
+  En desarrollo, el proxy del servidor de desarrollo reenvía `/api` al Gateway; en Docker,
+  lo hace el `frontend/nginx.conf`. El Gateway no tiene CORS a propósito.
+- En Docker el front se publica en el puerto **3000** del host.
+- Endpoints, roles y códigos de error: `docs/CONTRATO_API.md`.
+- Ramas del front con el prefijo `feature/frontend-…` (ej. `feature/frontend-login`).
 
 ## 5. Reglas de seguridad (el repo es público)
 

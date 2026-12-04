@@ -52,6 +52,17 @@ cada cambio de estado (RN-07).
 8. **Puerto 80**: queda libre para la página web de integrantes que pide la Fase 2 del
    semestral (contenedor nginx aparte). No se mezcla con este compose.
 
+## Frontend (etapa posterior)
+
+| Tema | Decisión |
+|---|---|
+| Ubicación | Carpeta `frontend/` en la raíz de este mismo repo (monorepo). Framework libre |
+| Conexión con la API | Mismo origen: el front llama a rutas relativas `/api/...`. En desarrollo, proxy del servidor de desarrollo hacia `localhost:8080`; en Docker, nginx reenvía `/api/` a `api-gateway:8080` (`frontend/nginx.conf`). **Sin CORS en el Gateway** |
+| Despliegue | Contenedor `nginx:alpine` con el build estático, `mem_limit: 64m`, puerto **3000** del host (el 80 sigue libre para el semestral) |
+| Token | En memoria o `sessionStorage`, enviado como `Authorization: Bearer`. Un 401 regresa al login |
+
+Detalle y ejemplos en [`frontend/README.md`](../frontend/README.md).
+
 ## Fuera de alcance
 
 Eureka/service discovery (se usa el DNS de Docker), config server, Kubernetes,
