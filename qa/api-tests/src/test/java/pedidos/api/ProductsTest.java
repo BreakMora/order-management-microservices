@@ -112,12 +112,12 @@ class ProductsTest {
     }
 
     @Test
-    @DisplayName("TC-48 USER con ?all=true no ve inactivos (−)")
+    @DisplayName("TC-48 USER con ?all=true: se ignora, solo activos (−)")
     void tc48() {
         Object id = createProduct(4);
         admin().patch("/api/products/" + id + "/deactivate").then().statusCode(204);
         var r = as(user.token()).queryParam("all", true).get("/api/products");
-        assertTrue(r.statusCode() == 200 || r.statusCode() == 403, "200 filtrado o 403, fue " + r.statusCode());
-        if (r.statusCode() == 200) assertFalse(ids(r).contains(String.valueOf(id)));
+        r.then().statusCode(200);
+        assertFalse(ids(r).contains(String.valueOf(id)), "un USER no debe ver inactivos");
     }
 }

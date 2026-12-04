@@ -44,10 +44,8 @@ automatizados en verde o con defecto registrado en `qa/defectos/`.
 
 ## 4. Casos de prueba y trazabilidad
 
-Leyenda: **+** positivo, **−** negativo. "Área" referencia el requerimiento de la
-Tarea #2 cuando el contrato lo permite identificar sin ambigüedad; los números RF/CU
-que no aparecen citados en el repo se marcan **(RF/CU por confirmar)** y se
-completan cuando la supervisora entregue la Tarea #2 (ver ambigüedad A-10).
+Leyenda: **+** positivo, **−** negativo. La columna de requerimientos (en negrita) usa
+los IDs de `docs/REQUISITOS.md` (RF, RNF, CU, RN de la Tarea #2).
 
 Columnas de automatización: **N** = colección Newman, **J** = REST Assured.
 
@@ -55,115 +53,115 @@ Columnas de automatización: **N** = colección Newman, **J** = REST Assured.
 
 | ID | Caso | ± | Esperado | Área / RF-RN-CU | N | J |
 |---|---|---|---|---|---|---|
-| TC-01 | Registrar usuario válido | + | 201 `{userId, username}` | Registro (RF/CU por confirmar) | ✔ | ✔ |
-| TC-02 | Login de usuario | + | 200, `tokenType=Bearer`, `role=USER`, `expiresIn>0` | Autenticación (RF/CU por confirmar) | ✔ | ✔ |
-| TC-03 | Login de admin (credenciales de entorno) | + | 200, `role=ADMIN` | Autenticación | ✔ | ✔ |
-| TC-04 | Registrar username duplicado | − | 409 | Registro; contrato "409 duplicado" | ✔ | ✔ |
-| TC-05 | Registrar email duplicado | − | 409 | Registro; contrato "409 duplicado" | | ✔ |
-| TC-06 | Registro con campos faltantes / email inválido | − | 400, formato de error único | Validación | ✔ | ✔ |
-| TC-07 | Login con contraseña incorrecta | − | 401 | Autenticación | ✔ | ✔ |
-| TC-08 | Login de usuario inexistente | − | 401 | Autenticación | | ✔ |
-| TC-09 | Registro no permite elegir rol (`role:"ADMIN"` en el cuerpo) | − | usuario creado con rol `USER` | Seguridad / roles | | ✔ |
+| TC-01 | Registrar usuario válido | + | 201 `{userId, username}` | **RF-01 · CU-01 · RN-01** — Registro | ✔ | ✔ |
+| TC-02 | Login de usuario | + | 200, `tokenType=Bearer`, `role=USER`, `expiresIn>0` | **RF-01 · CU-01 · RN-01** — Autenticación | ✔ | ✔ |
+| TC-03 | Login de admin (credenciales de entorno) | + | 200, `role=ADMIN` | **RF-01 · CU-01 · RN-01** — Autenticación | ✔ | ✔ |
+| TC-04 | Registrar username duplicado | − | 409 | **RF-02 · CU-02 · RN-09** — Registro; contrato "409 duplicado" | ✔ | ✔ |
+| TC-05 | Registrar email duplicado | − | 409 | **RF-02 · CU-02 · RN-09** — Registro; contrato "409 duplicado" | | ✔ |
+| TC-06 | Registro con campos faltantes / email inválido | − | 400, formato de error único | **RF-02 · CU-02 · RN-09** — Validación | ✔ | ✔ |
+| TC-07 | Login con contraseña incorrecta | − | 401 | **RF-01 · CU-01 · RN-01** — Autenticación | ✔ | ✔ |
+| TC-08 | Login de usuario inexistente | − | 401 | **RF-01 · CU-01 · RN-01** — Autenticación | | ✔ |
+| TC-09 | Registro no permite elegir rol (`role:"ADMIN"` en el cuerpo) | − | usuario creado con rol `USER` | **RF-01 · CU-01 · RN-01** — Seguridad / roles | | ✔ |
 
 ### 4.2 Seguridad transversal
 
 | ID | Caso | ± | Esperado | Área | N | J |
 |---|---|---|---|---|---|---|
-| TC-10 | `GET /api/users` sin token | − | 401 | Seguridad (401 sin token) | ✔ | ✔ |
-| TC-11 | `GET /api/products` sin token | − | 401 | Seguridad | ✔ | ✔ |
-| TC-12 | `GET /api/orders` sin token | − | 401 | Seguridad | ✔ | ✔ |
-| TC-13 | `GET /api/notifications` sin token | − | 401 | Seguridad | | ✔ |
-| TC-14 | Token malformado (`abc.def.ghi`) | − | 401 | Seguridad (token inválido) | ✔ | ✔ |
-| TC-15 | Token con firma alterada | − | 401 | Seguridad (token inválido) | | ✔ |
-| TC-16 | Encabezado `Authorization` sin `Bearer` | − | 401 | Seguridad | | ✔ |
-| TC-17 | USER envía `X-User-Id`/`X-User-Role: ADMIN` falsos | − | 403 en `GET /api/users` (el Gateway los descarta) | Identidad entre servicios | ✔ | ✔ |
-| TC-18 | `GET /internal/users/{id}` vía Gateway (con token admin) | − | no 2xx (esperado 404, no enrutada) | `/internal/**` bloqueado | ✔ | ✔ |
-| TC-19 | `GET /internal/products/{id}` vía Gateway | − | no 2xx | `/internal/**` bloqueado | ✔ | ✔ |
-| TC-20 | `POST /internal/notifications` vía Gateway | − | no 2xx | `/internal/**` bloqueado | ✔ | ✔ |
-| TC-21 | `PATCH /internal/credentials/{id}/deactivate` vía Gateway | − | no 2xx | `/internal/**` bloqueado | | ✔ |
-| TC-22 | `/internal/**` sin token | − | no 2xx (401 o 404) | `/internal/**` bloqueado | | ✔ |
-| TC-23 | Puertos 8081–8085 y 5432 no accesibles desde el host | − | conexión rechazada | Despliegue (solo 8080 y 8025 expuestos) | | ✔ |
+| TC-10 | `GET /api/users` sin token | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad (401 sin token) | ✔ | ✔ |
+| TC-11 | `GET /api/products` sin token | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad | ✔ | ✔ |
+| TC-12 | `GET /api/orders` sin token | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad | ✔ | ✔ |
+| TC-13 | `GET /api/notifications` sin token | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad | | ✔ |
+| TC-14 | Token malformado (`abc.def.ghi`) | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad (token inválido) | ✔ | ✔ |
+| TC-15 | Token con firma alterada | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad (token inválido) | | ✔ |
+| TC-16 | Encabezado `Authorization` sin `Bearer` | − | 401 | **RF-08 · RNF-01 · CU-01 · RN-01** — Seguridad | | ✔ |
+| TC-17 | USER envía `X-User-Id`/`X-User-Role: ADMIN` falsos | − | 403 en `GET /api/users` (el Gateway los descarta) | **RF-08 · RNF-01 · RN-02** — Identidad entre servicios | ✔ | ✔ |
+| TC-18 | `GET /internal/users/{id}` vía Gateway (con token admin) | − | 404 (no enrutada) | **RF-09 · RNF-01 · RN-02** — `/internal/**` bloqueado | ✔ | ✔ |
+| TC-19 | `GET /internal/products/{id}` vía Gateway | − | 404 | **RF-09 · RNF-01 · RN-02** — `/internal/**` bloqueado | ✔ | ✔ |
+| TC-20 | `POST /internal/notifications` vía Gateway | − | 404 | **RF-09 · RNF-01 · RN-02** — `/internal/**` bloqueado | ✔ | ✔ |
+| TC-21 | `PATCH /internal/credentials/{id}/deactivate` vía Gateway | − | 404 | **RF-09 · RNF-01 · RN-02** — `/internal/**` bloqueado | | ✔ |
+| TC-22 | `/internal/**` sin token | − | 401 o 404 (nunca 2xx) | **RF-09 · RNF-01 · RN-02** — `/internal/**` bloqueado | | ✔ |
+| TC-23 | Puertos 8081–8085 y 5432 no accesibles desde el host | − | conexión rechazada | **RF-09 · RNF-03 · RNF-10** — Despliegue (solo 8080 y 8025 expuestos) | | ✔ |
 
 ### 4.3 Usuarios
 
 | ID | Caso | ± | Esperado | Área | N | J |
 |---|---|---|---|---|---|---|
-| TC-24 | ADMIN lista usuarios | + | 200, lista | Gestión de usuarios | ✔ | ✔ |
-| TC-25 | USER lista usuarios | − | 403 | Roles | ✔ | ✔ |
-| TC-26 | USER consulta su propio perfil | + | 200 | Gestión de usuarios | ✔ | ✔ |
-| TC-27 | USER consulta el perfil de otro | − | 403 | Recurso ajeno | ✔ | ✔ |
-| TC-28 | ADMIN consulta cualquier perfil | + | 200 | Roles | | ✔ |
-| TC-29 | USER actualiza su perfil | + | 200 con datos nuevos | Gestión de usuarios | ✔ | ✔ |
-| TC-30 | USER actualiza el perfil de otro | − | 403 | Recurso ajeno | | ✔ |
-| TC-31 | Consultar usuario inexistente (admin) | − | 404 | Gestión de usuarios | ✔ | ✔ |
-| TC-32 | USER desactiva a otro usuario | − | 403 | Roles | | ✔ |
-| TC-33 | ADMIN desactiva usuario | + | 204 | Gestión de usuarios | ✔ | ✔ |
-| TC-34 | Usuario desactivado no puede iniciar sesión | − | login 401 (ver A-04) | Desactivación de credenciales | ✔ | ✔ |
-| TC-35 | Respuesta de usuarios no expone contraseña/hash | − | sin campo `password` | Seguridad de datos | | ✔ |
+| TC-24 | ADMIN lista usuarios | + | 200, lista | **RF-02 · RF-08 · CU-02 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-25 | USER lista usuarios | − | 403 | **RF-02 · RF-08 · CU-02 · RN-02** — Roles | ✔ | ✔ |
+| TC-26 | USER consulta su propio perfil | + | 200 | **RF-02 · RF-08 · CU-02 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-27 | USER consulta el perfil de otro | − | 403 | **RF-02 · RF-08 · CU-02 · RN-02** — Recurso ajeno | ✔ | ✔ |
+| TC-28 | ADMIN consulta cualquier perfil | + | 200 | **RF-02 · RF-08 · CU-02 · RN-02** — Roles | | ✔ |
+| TC-29 | USER actualiza su perfil | + | 200 con datos nuevos | **RF-02 · RF-08 · CU-02 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-30 | USER actualiza el perfil de otro | − | 403 | **RF-02 · RF-08 · CU-02 · RN-02** — Recurso ajeno | | ✔ |
+| TC-31 | Consultar usuario inexistente (admin) | − | 404 | **RF-02 · RF-08 · CU-02 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-32 | USER desactiva a otro usuario | − | 403 | **RF-02 · RF-08 · CU-02 · RN-02** — Roles | | ✔ |
+| TC-33 | ADMIN desactiva usuario | + | 204 | **RF-02 · RF-08 · CU-02 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-34 | Usuario desactivado no puede iniciar sesión | − | login 401 | **RF-02 · RF-08 · CU-02 · RN-02** — Desactivación de credenciales | ✔ | ✔ |
+| TC-35 | Respuesta de usuarios no expone contraseña/hash | − | sin campo `password` | **RF-02 · RNF-01 · CU-02** — Seguridad de datos | | ✔ |
 
 ### 4.4 Productos
 
 | ID | Caso | ± | Esperado | Área | N | J |
 |---|---|---|---|---|---|---|
-| TC-36 | ADMIN crea producto | + | 201 con id, precio | Catálogo | ✔ | ✔ |
-| TC-37 | USER crea producto | − | 403 | Roles | ✔ | ✔ |
-| TC-38 | Crear producto con precio 0 | − | 400 | Validación `price > 0` | ✔ | ✔ |
-| TC-39 | Crear producto con precio negativo | − | 400 | Validación `price > 0` | | ✔ |
-| TC-40 | Crear producto sin nombre | − | 400 | Validación | | ✔ |
-| TC-41 | USER lista productos activos | + | 200, solo activos | Catálogo | ✔ | ✔ |
-| TC-42 | Consultar producto por id | + | 200 | Catálogo | ✔ | ✔ |
-| TC-43 | Consultar producto inexistente | − | 404 | Catálogo | ✔ | ✔ |
-| TC-44 | ADMIN actualiza producto | + | 200 | Catálogo | ✔ | ✔ |
-| TC-45 | USER actualiza producto | − | 403 | Roles | | ✔ |
-| TC-46 | ADMIN desactiva producto | + | 204; deja de listarse; con `?all=true` (ADMIN) sí aparece | Catálogo | ✔ | ✔ |
-| TC-47 | USER desactiva producto | − | 403 | Roles | | ✔ |
-| TC-48 | USER usa `?all=true` | − | no ve inactivos (200 filtrado o 403; ver A-05) | Roles | | ✔ |
+| TC-36 | ADMIN crea producto | + | 201 con id, precio | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-37 | USER crea producto | − | 403 | **RF-03 · RF-08 · CU-03 · RN-02** — Roles | ✔ | ✔ |
+| TC-38 | Crear producto con precio 0 | − | 400 | **RF-03 · RF-08 · CU-03 · RN-02** — Validación `price > 0` | ✔ | ✔ |
+| TC-39 | Crear producto con precio negativo | − | 400 | **RF-03 · RF-08 · CU-03 · RN-02** — Validación `price > 0` | | ✔ |
+| TC-40 | Crear producto sin nombre | − | 400 | **RF-03 · RF-08 · CU-03 · RN-02** — Validación | | ✔ |
+| TC-41 | USER lista productos activos | + | 200, solo activos | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-42 | Consultar producto por id | + | 200 | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-43 | Consultar producto inexistente | − | 404 | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-44 | ADMIN actualiza producto | + | 200 | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-45 | USER actualiza producto | − | 403 | **RF-03 · RF-08 · CU-03 · RN-02** — Roles | | ✔ |
+| TC-46 | ADMIN desactiva producto | + | 204; deja de listarse; con `?all=true` (ADMIN) sí aparece | **RF-03 · RF-08 · CU-03 · RN-02** — Catálogo | ✔ | ✔ |
+| TC-47 | USER desactiva producto | − | 403 | **RF-03 · RF-08 · CU-03 · RN-02** — Roles | | ✔ |
+| TC-48 | USER usa `?all=true` | − | 200, ignora `all`: solo activos | **RF-03 · RF-08 · CU-03 · RN-02** — Roles | | ✔ |
 
 ### 4.5 Pedidos
 
 | ID | Caso | ± | Esperado | Área / RN | N | J |
 |---|---|---|---|---|---|---|
-| TC-49 | USER crea pedido válido (2 productos) | + | 201, `status=CREATED`, ítems con `unit_price`, total correcto | Pedidos | ✔ | ✔ |
-| TC-50 | Pedido sin ítems (`items:[]`) | − | 400 | **RN-04** | ✔ | ✔ |
-| TC-51 | Pedido sin campo `items` / cuerpo vacío | − | 400 | **RN-04** | | ✔ |
-| TC-52 | Cantidad 0 | − | 400 | Validación `quantity >= 1` | ✔ | ✔ |
-| TC-53 | Cantidad negativa | − | 400 | Validación `quantity >= 1` | | ✔ |
-| TC-54 | Producto inexistente | − | 404 (ver A-02) | Pedidos | ✔ | ✔ |
-| TC-55 | Producto desactivado | − | 4xx, no 201 (ver A-03) | Pedidos | ✔ | ✔ |
-| TC-56 | ADMIN crea pedido | − | 403 (solo USER) | Roles | | ✔ |
-| TC-57 | Crear pedido sin token | − | 401 | Seguridad | ✔ | ✔ |
-| TC-58 | USER lista solo sus pedidos | + | 200, ninguno ajeno | Pedidos | ✔ | ✔ |
-| TC-59 | ADMIN lista todos | + | 200, incluye pedidos de varios usuarios | Roles | ✔ | ✔ |
-| TC-60 | USER consulta su pedido (ítems, `unit_price`, total) | + | 200 | Pedidos | ✔ | ✔ |
-| TC-61 | USER consulta el pedido de otro usuario | − | 403 | Recurso ajeno | ✔ | ✔ |
-| TC-62 | ADMIN consulta cualquier pedido | + | 200 | Roles | | ✔ |
-| TC-63 | Consultar pedido inexistente | − | 404 | Pedidos | ✔ | ✔ |
-| TC-64 | `unit_price` se conserva al cambiar el precio del producto | + | el pedido sigue con el precio original | Snapshot de precio | | ✔ |
-| TC-65 | USER cambia el estado de un pedido | − | 403 | **RN-06** | ✔ | ✔ |
-| TC-66 | ADMIN recorre CREATED→CONFIRMED→SHIPPED→DELIVERED | + | 200 en cada paso | **RN-06** | ✔ | ✔ |
-| TC-67 | Cancelar desde CREATED | + | 200 `CANCELLED` | Estados | | ✔ |
-| TC-68 | Cancelar desde CONFIRMED | + | 200 `CANCELLED` | Estados | | ✔ |
-| TC-69 | CREATED→SHIPPED (salto) | − | 409 | Transición inválida | ✔ | ✔ |
-| TC-70 | CREATED→DELIVERED | − | 409 | Transición inválida | | ✔ |
-| TC-71 | Cancelar desde SHIPPED | − | 409 | Transición inválida | | ✔ |
-| TC-72 | Cancelar desde DELIVERED | − | 409 | Transición inválida | | ✔ |
-| TC-73 | Reabrir desde CANCELLED (→CONFIRMED) | − | 409 | Transición inválida | ✔ | ✔ |
-| TC-74 | Mismo estado (CREATED→CREATED) | − | 409 (ver A-06) | Transición inválida | | ✔ |
-| TC-75 | Estado inexistente (`"FOO"`) | − | 400 | Validación | ✔ | ✔ |
-| TC-76 | Cambiar estado de pedido inexistente | − | 404 | Estados | | ✔ |
+| TC-49 | USER crea pedido válido (2 productos) | + | 201, `status=CREATED`, ítems con `unit_price`, total correcto | **RF-04 · CU-04 · RN-03 · RN-05** — Pedidos | ✔ | ✔ |
+| TC-50 | Pedido sin ítems (`items:[]`) | − | 400 | **RF-04 · CU-04 · RN-04** — **RN-04** | ✔ | ✔ |
+| TC-51 | Pedido sin campo `items` / cuerpo vacío | − | 400 | **RF-04 · CU-04 · RN-04** — **RN-04** | | ✔ |
+| TC-52 | Cantidad 0 | − | 400 | **RF-04 · CU-04 · RN-04** — Validación `quantity >= 1` | ✔ | ✔ |
+| TC-53 | Cantidad negativa | − | 400 | **RF-04 · CU-04 · RN-04** — Validación `quantity >= 1` | | ✔ |
+| TC-54 | Producto inexistente | − | 400 (dato inválido) | **RF-04 · CU-04 · RN-04 · RN-05** — Pedidos | ✔ | ✔ |
+| TC-55 | Producto desactivado | − | 400, no se crea | **RF-04 · CU-04 · RN-04 · RN-05** — Pedidos | ✔ | ✔ |
+| TC-56 | ADMIN crea pedido | − | 403 (solo USER) | **RF-04 · RF-08 · CU-04 · RN-02** — Roles | | ✔ |
+| TC-57 | Crear pedido sin token | − | 401 | **RF-04 · RF-08 · RN-01** — Seguridad | ✔ | ✔ |
+| TC-58 | USER lista solo sus pedidos | + | 200, ninguno ajeno | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Pedidos | ✔ | ✔ |
+| TC-59 | ADMIN lista todos | + | 200, incluye pedidos de varios usuarios | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Roles | ✔ | ✔ |
+| TC-60 | USER consulta su pedido (ítems, `unit_price`, total) | + | 200 | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Pedidos | ✔ | ✔ |
+| TC-61 | USER consulta el pedido de otro usuario | − | 403 | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Recurso ajeno | ✔ | ✔ |
+| TC-62 | ADMIN consulta cualquier pedido | + | 200 | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Roles | | ✔ |
+| TC-63 | Consultar pedido inexistente | − | 404 | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Pedidos | ✔ | ✔ |
+| TC-64 | `unit_price` se conserva al cambiar el precio del producto | + | el pedido sigue con el precio original | **RF-05 · RF-08 · CU-05 · RN-02 · RN-03** — Snapshot de precio | | ✔ |
+| TC-65 | USER cambia el estado de un pedido | − | 403 | **RF-06 · RF-08 · CU-06 · RN-06** — **RN-06** | ✔ | ✔ |
+| TC-66 | ADMIN recorre CREATED→CONFIRMED→SHIPPED→DELIVERED | + | 200 en cada paso | **RF-06 · RF-08 · CU-06 · RN-06** — **RN-06** | ✔ | ✔ |
+| TC-67 | Cancelar desde CREATED | + | 200 `CANCELLED` | **RF-06 · RF-08 · CU-06 · RN-06** — Estados | | ✔ |
+| TC-68 | Cancelar desde CONFIRMED | + | 200 `CANCELLED` | **RF-06 · RF-08 · CU-06 · RN-06** — Estados | | ✔ |
+| TC-69 | CREATED→SHIPPED (salto) | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | ✔ | ✔ |
+| TC-70 | CREATED→DELIVERED | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | | ✔ |
+| TC-71 | Cancelar desde SHIPPED | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | | ✔ |
+| TC-72 | Cancelar desde DELIVERED | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | | ✔ |
+| TC-73 | Reabrir desde CANCELLED (→CONFIRMED) | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | ✔ | ✔ |
+| TC-74 | Mismo estado (CREATED→CREATED) | − | 409 | **RF-06 · RF-08 · CU-06 · RN-06** — Transición inválida | | ✔ |
+| TC-75 | Estado inexistente (`"FOO"`) | − | 400 | **RF-06 · RF-08 · CU-06 · RN-06** — Validación | ✔ | ✔ |
+| TC-76 | Cambiar estado de pedido inexistente | − | 404 | **RF-06 · RF-08 · CU-06 · RN-06** — Estados | | ✔ |
 
 ### 4.6 Notificaciones y correo (E2E)
 
 | ID | Caso | ± | Esperado | Área / RN | N | J |
 |---|---|---|---|---|---|---|
-| TC-77 | Al crear pedido existe notificación (`?orderId=`) con `status=SENT` | + | 200, ≥ 1 | **RN-07** | ✔ | ✔ |
-| TC-78 | Cada cambio de estado agrega una notificación | + | n+1 por cambio | **RN-07** | | ✔ |
-| TC-79 | USER consulta notificaciones | − | 403 | Roles | ✔ | ✔ |
-| TC-80 | ADMIN consulta notificación por id | + | 200 | Notificaciones | | ✔ |
-| TC-81 | Notificación inexistente | − | 404 | Notificaciones | | ✔ |
-| TC-82 | Mailpit recibe correo al crear pedido, dirigido al email del usuario | + | mensaje con destinatario correcto | **RN-07** | | ✔ |
-| TC-83 | Mailpit recibe correo en cada cambio de estado | + | un correo por cambio | **RN-07** | | ✔ |
-| TC-84 | Notificación con error de SMTP no rompe el pedido | − | pedido 201, notificación `FAILED` | Notificación asíncrona | manual | |
+| TC-77 | Al crear pedido existe notificación (`?orderId=`) con `status=SENT` | + | 200, ≥ 1 | **RF-07 · RF-10 · CU-07 · RN-07 · RN-08 · RNF-09** — **RN-07** | ✔ | ✔ |
+| TC-78 | Cada cambio de estado agrega una notificación | + | n+1 por cambio | **RF-07 · RF-10 · CU-07 · RN-07 · RN-08 · RNF-09** — **RN-07** | | ✔ |
+| TC-79 | USER consulta notificaciones | − | 403 | **RF-10 · CU-08 · RN-02** — Roles | ✔ | ✔ |
+| TC-80 | ADMIN consulta notificación por id | + | 200 | **RF-10 · CU-08 · RN-02** — Notificaciones | | ✔ |
+| TC-81 | Notificación inexistente | − | 404 | **RF-10 · CU-08 · RN-02** — Notificaciones | | ✔ |
+| TC-82 | Mailpit recibe correo al crear pedido, dirigido al email del usuario | + | mensaje con destinatario correcto | **RF-07 · RF-10 · CU-07 · RN-07 · RN-08 · RNF-09** — **RN-07** | | ✔ |
+| TC-83 | Mailpit recibe correo en cada cambio de estado | + | un correo por cambio | **RF-07 · RF-10 · CU-07 · RN-07 · RN-08 · RNF-09** — **RN-07** | | ✔ |
+| TC-84 | Notificación con error de SMTP no rompe el pedido | − | pedido 201, notificación `FAILED` | **RF-07 · RF-10 · CU-07 · RN-07** — Notificación asíncrona | manual | |
 
 ### 4.7 Unitarias y manuales (no automatizadas por QA)
 
@@ -189,20 +187,11 @@ Columnas de automatización: **N** = colección Newman, **J** = REST Assured.
 | Unitarios de verificación (TC-U1, TC-U2) | 2 |
 | Manuales / infraestructura (TC-M1..M7) | 7 |
 
-## 6. Ambigüedades del contrato (pendientes de decisión)
+## 6. Ambigüedades del contrato: resueltas
 
-| ID | Tema | Supuesto de QA |
-|---|---|---|
-| A-01 | `/internal/**` en el Gateway: el contrato dice "no la enruta" pero no el código | Se exige "no 2xx"; se espera 404 (o 401 sin token) |
-| A-02 | Producto inexistente al crear pedido: 404 o 400 | 404 ("404 no existe") |
-| A-03 | Producto desactivado al crear pedido: 400, 404 o 409 | Se exige 4xx y que no cree el pedido |
-| A-04 | Login de usuario desactivado: 401 o 403 | 401 |
-| A-05 | `?all=true` de un USER: ignorar o 403 | Cualquiera, pero sin inactivos |
-| A-06 | Transición al mismo estado | 409 |
-| A-07 | Login con credenciales malas: el contrato no lista el código | 401 |
-| A-08 | Nombres de campos de pedido/producto en la respuesta no están definidos (`unit_price` vs `unitPrice`, `total`, `items`, `id`) | Las pruebas aceptan ambos estilos para `unit_price`; `id`, `status`, `items`, `total` fijos |
-| A-09 | Forma de listas (arreglo plano vs paginado) | Se acepta arreglo plano o `content` |
-| A-10 | Numeración RF/CU de la Tarea #2 no está en el repo | Trazabilidad por área; se completa al recibir la Tarea #2 |
-| A-11 | Campo para el estado en `notifications` y para el pedido (`orderId`, `event`, `status`) | Según `POST /internal/notifications`; se leen `orderId` y `status` |
-| A-12 | Unicidad de email: el contrato dice "duplicado (username/email)" pero RN no lo detalla | 409 en ambos |
-| A-13 | Tipo de los ids (numérico vs UUID) no definido | Se usa `999999999` como id inexistente (`MISSING_ID`); si los ids son UUID, ajustar y las pruebas 404 darán 400 |
+Las decisiones de la supervisora están en `docs/CONTRATO_API.md` ("Decisiones de la
+supervisora") y las pruebas se ajustaron en la Fase 2: `/internal/**` → 404; producto
+inexistente o desactivado al crear pedido → 400; login malo o usuario desactivado → 401;
+`?all=true` de un USER se ignora (200, solo activos); mismo estado → 409; JSON camelCase
+(`unitPrice`); listas como arreglos planos; ids numéricos; duplicados → 409. Se eliminó la
+tolerancia a dos estilos de campos y de listas.

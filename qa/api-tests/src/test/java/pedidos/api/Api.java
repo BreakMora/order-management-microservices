@@ -101,10 +101,9 @@ public final class Api {
         return id;
     }
 
-    /** Lista de objetos: acepta arreglo plano o página con `content` (ambigüedad A-09). */
+    /** Las listas son arreglos planos (decisión A-09). */
     public static List<Map<String, Object>> list(Response r) {
-        String body = r.getBody().asString().trim();
-        return body.startsWith("[") ? r.jsonPath().getList("$") : r.jsonPath().getList("content");
+        return r.jsonPath().getList("$");
     }
 
     public static Set<String> ids(Response r) {
@@ -114,8 +113,8 @@ public final class Api {
     }
 
     public static double unitPrice(Map<String, Object> item) {
-        Object v = item.containsKey("unit_price") ? item.get("unit_price") : item.get("unitPrice");
-        assertNotNull(v, "el ítem debe traer unit_price/unitPrice: " + item);
+        Object v = item.get("unitPrice");
+        assertNotNull(v, "el ítem debe traer unitPrice (camelCase): " + item);
         return ((Number) v).doubleValue();
     }
 
