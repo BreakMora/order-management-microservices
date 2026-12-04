@@ -108,6 +108,73 @@ services:
       <<: *health
       test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
 
+  notification-service:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: notification-service }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/notification_db
+      DB_USER: notification_svc
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?}
+      USER_SERVICE_URL: http://user-service:8082
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailpit: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health | grep -q UP"]
+
+  order-service:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: order-service }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/order_db
+      DB_USER: order_svc
+      DB_PASSWORD: ${ORDER_DB_PASSWORD:?}
+      PRODUCT_SERVICE_URL: http://product-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+    depends_on:
+      postgres: { condition: service_healthy }
+      product-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q UP"]
+
+  # Único punto de entrada de la API (8080). Valida el JWT y no enruta /internal/**
+  api-gateway:
+    <<: *java
+    build:
+      context: .
+      args: { SERVICE: api-gateway }
+    ports:
+      - "8080:8080"
+    environment:
+      <<: *java-env
+      JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET (>= 32 caracteres) en .env}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      PRODUCT_SERVICE_URL: http://product-service:8083
+      ORDER_SERVICE_URL: http://order-service:8084
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+    depends_on:
+      auth-service: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+      product-service: { condition: service_healthy }
+      order-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+
 networks:
   pedidos:
 
