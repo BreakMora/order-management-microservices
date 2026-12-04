@@ -139,10 +139,12 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/order_db
       DB_USER: order_svc
       DB_PASSWORD: ${ORDER_DB_PASSWORD:?}
+      USER_SERVICE_URL: http://user-service:8082
       PRODUCT_SERVICE_URL: http://product-service:8083
       NOTIFICATION_SERVICE_URL: http://notification-service:8085
     depends_on:
       postgres: { condition: service_healthy }
+      user-service: { condition: service_healthy }
       product-service: { condition: service_healthy }
       notification-service: { condition: service_healthy }
     healthcheck:

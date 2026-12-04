@@ -8,6 +8,7 @@ import pa.utp.pedidos.common.ApiException;
 import pa.utp.pedidos.common.CurrentUser;
 import pa.utp.pedidos.order.client.NotificationClient;
 import pa.utp.pedidos.order.client.ProductClient;
+import pa.utp.pedidos.order.client.UserClient;
 import pa.utp.pedidos.order.dto.OrderDtos.*;
 import pa.utp.pedidos.order.model.Order;
 import pa.utp.pedidos.order.model.OrderItem;
@@ -22,17 +23,23 @@ public class OrderService {
     private final OrderRepository repo;
     private final ProductClient products;
     private final NotificationClient notifications;
+    private final UserClient users;
 
-    public OrderService(OrderRepository repo, ProductClient products, NotificationClient notifications) {
+    public OrderService(OrderRepository repo, ProductClient products, NotificationClient notifications,
+                        UserClient users) {
+        this.users = users;
         this.repo = repo;
         this.products = products;
         this.notifications = notifications;
     }
 
-    /** Solo USER. Valida cada producto contra Product y copia su precio en unit_price. */
+    /** Solo USER activo. Valida cada producto contra Product y copia su precio en unit_price. */
     @Transactional
     public OrderResponse create(CurrentUser caller, CreateOrderRequest req) {
         if (caller.isAdmin()) throw ApiException.forbidden("Solo un usuario con rol USER crea pedidos");
+        if (!users.find(caller.id()).map(UserInfo::active).orElse(false)) {
+            throw ApiException.forbidden("El usuario está inactivo");
+        }
         Order order = new Order();
         order.setUserId(caller.id());
         BigDecimal total = BigDecimal.ZERO;
