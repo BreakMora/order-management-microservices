@@ -5,16 +5,13 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -82,13 +79,6 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     }
 
     private static Mono<Void> error(ServerWebExchange exchange, HttpStatus status, String message) {
-        var response = exchange.getResponse();
-        response.setStatusCode(status);
-        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        String json = "{\"timestamp\":\"" + Instant.now() + "\",\"status\":" + status.value()
-                + ",\"error\":\"" + status.getReasonPhrase() + "\",\"message\":\"" + message
-                + "\",\"path\":\"" + exchange.getRequest().getURI().getPath().replace("\"", "") + "\"}";
-        DataBuffer buffer = response.bufferFactory().wrap(json.getBytes(StandardCharsets.UTF_8));
-        return response.writeWith(Mono.just(buffer));
+        return GatewayErrors.write(exchange, status, message);
     }
 }

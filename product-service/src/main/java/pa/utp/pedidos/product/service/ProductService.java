@@ -16,11 +16,11 @@ public class ProductService {
 
     public ProductService(ProductRepository repo) { this.repo = repo; }
 
-    /** Solo activos; {@code all=true} (incluye inactivos) es exclusivo de ADMIN. */
+    /** Solo activos; {@code all=true} (incluye inactivos) solo lo respeta para ADMIN, para USER se ignora (A-05). */
     @Transactional(readOnly = true)
     public List<ProductResponse> list(CurrentUser caller, boolean all) {
-        if (all) caller.requireAdmin();
-        List<Product> products = all ? repo.findAll() : repo.findByActiveTrueOrderById();
+        boolean includeInactive = all && caller.isAdmin();
+        List<Product> products = includeInactive ? repo.findAll() : repo.findByActiveTrueOrderById();
         return products.stream().map(ProductResponse::of).toList();
     }
 

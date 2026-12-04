@@ -35,6 +35,9 @@ public final class OrderDtos {
         }
     }
 
+    /** Respuesta de User Service (GET /internal/users/{id}). */
+    public record UserInfo(Long id, boolean active) {}
+
     /** Respuesta de Product Service (GET /internal/products/{id}). */
     public record ProductInfo(Long id, String name, BigDecimal price, boolean active) {}
 }

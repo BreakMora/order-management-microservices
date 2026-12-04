@@ -22,5 +22,6 @@ management:
         include: health
 
 clients:
+  user-url: ${USER_SERVICE_URL:http://user-service:8082}
   product-url: ${PRODUCT_SERVICE_URL:http://product-service:8083}
   notification-url: ${NOTIFICATION_SERVICE_URL:http://notification-service:8085}

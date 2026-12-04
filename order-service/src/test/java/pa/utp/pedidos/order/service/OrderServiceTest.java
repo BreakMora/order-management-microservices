@@ -22,6 +22,7 @@ import pa.utp.pedidos.common.ApiException;
 import pa.utp.pedidos.common.CurrentUser;
 import pa.utp.pedidos.order.client.NotificationClient;
 import pa.utp.pedidos.order.client.ProductClient;
+import pa.utp.pedidos.order.client.UserClient;
 import pa.utp.pedidos.order.dto.OrderDtos.*;
 import pa.utp.pedidos.order.model.Order;
 import pa.utp.pedidos.order.model.OrderRepository;
@@ -32,6 +33,7 @@ class OrderServiceTest {
     @Mock OrderRepository repo;
     @Mock ProductClient products;
     @Mock NotificationClient notifications;
+    @Mock UserClient users;
     @InjectMocks OrderService service;
 
     static final CurrentUser ADMIN = new CurrentUser(1, "ADMIN");
@@ -51,6 +53,7 @@ class OrderServiceTest {
 
     @Test
     void createCopiaPrecioCalculaTotalYNotifica() {
+        when(users.find(5L)).thenReturn(Optional.of(new UserInfo(5L, true)));
         when(products.find(10L)).thenReturn(Optional.of(new ProductInfo(10L, "A", new BigDecimal("2.50"), true)));
         when(products.find(11L)).thenReturn(Optional.of(new ProductInfo(11L, "B", new BigDecimal("4.00"), true)));
         when(repo.save(any(Order.class))).thenAnswer(i -> {
@@ -73,6 +76,7 @@ class OrderServiceTest {
 
     @Test
     void createConProductoInexistenteDa400() {
+        when(users.find(5L)).thenReturn(Optional.of(new UserInfo(5L, true)));
         when(products.find(99L)).thenReturn(Optional.empty());
 
         status(() -> service.create(USER, new CreateOrderRequest(List.of(new ItemRequest(99L, 1)))), HttpStatus.BAD_REQUEST);
@@ -82,9 +86,21 @@ class OrderServiceTest {
 
     @Test
     void createConProductoInactivoDa400() {
+        when(users.find(5L)).thenReturn(Optional.of(new UserInfo(5L, true)));
         when(products.find(10L)).thenReturn(Optional.of(new ProductInfo(10L, "A", BigDecimal.ONE, false)));
 
         status(() -> service.create(USER, new CreateOrderRequest(List.of(new ItemRequest(10L, 1)))), HttpStatus.BAD_REQUEST);
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void createConUsuarioInactivoOInexistenteDa403() {
+        when(users.find(5L)).thenReturn(Optional.of(new UserInfo(5L, false)), Optional.empty());
+        var req = new CreateOrderRequest(List.of(new ItemRequest(10L, 1)));
+
+        status(() -> service.create(USER, req), HttpStatus.FORBIDDEN);
+        status(() -> service.create(USER, req), HttpStatus.FORBIDDEN);
+        verify(products, never()).find(anyLong());
         verify(repo, never()).save(any());
     }
 
