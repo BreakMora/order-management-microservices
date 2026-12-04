@@ -1430,7 +1430,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('oA',J().id);const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort()).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));"
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 201',()=>pm.response.to.have.status(201));pm.collectionVariables.set('oA',J().id);const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort((x,y)=>x-y)).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));"
                 ]
               }
             }

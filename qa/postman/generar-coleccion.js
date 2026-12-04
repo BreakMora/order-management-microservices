@@ -106,7 +106,7 @@ folder('3 Usuarios', [
 
 folder('4 Pedidos', [
   R('TC-49 USER crea pedido válido', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p1}},"quantity":2},{"productId":{{p2}},"quantity":1}]}',
-    test: st(201, `${idv('oA')}const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort()).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));`) }),
+    test: st(201, `${idv('oA')}const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort((x,y)=>x-y)).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));`) }),
   order('SETUP USER B crea pedido', 'tokenB', [{ productId: '{{p2}}', quantity: 1 }], 'oB'),
   R('TC-50 Pedido sin ítems (RN-04)', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[]}', test: st(400, err(400)) }),
   R('TC-52 Cantidad 0', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p1}},"quantity":0}]}', test: st(400, err(400)) }),
