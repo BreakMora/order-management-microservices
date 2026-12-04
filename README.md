@@ -9,7 +9,7 @@ Integrantes: Francisco Candanedo y Edgar Mora.
 
 Backend: API Gateway y cinco microservicios en Java 21 / Spring Boot 3.5 (Auth, User, Product,
 Order, Notification), cada uno con su propia base de datos PostgreSQL (un solo contenedor, 5 bases).
-Se despliega con Docker Compose en Linux. El frontend se hace más adelante.
+Se despliega con Docker Compose en Linux. El frontend va en [`frontend/`](frontend/README.md) (etapa posterior).
 
 - Decisiones técnicas y plan: [docs/DECISIONES.md](docs/DECISIONES.md)
 - Contrato de la API (Backend ↔ QA): [docs/CONTRATO_API.md](docs/CONTRATO_API.md)
