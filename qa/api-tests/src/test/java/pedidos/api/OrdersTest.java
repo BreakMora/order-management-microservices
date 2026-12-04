@@ -63,17 +63,17 @@ class OrdersTest {
     }
 
     @Test
-    @DisplayName("TC-54 Producto inexistente → 404 (−)")
+    @DisplayName("TC-54 Producto inexistente → 400 (−)")
     void tc54() {
-        assertError(postOrder(a.token(), item(Config.MISSING_ID, 1)), 404);
+        assertError(postOrder(a.token(), item(Config.MISSING_ID, 1)), 400);
     }
 
     @Test
-    @DisplayName("TC-55 Producto desactivado → 4xx, no se crea (−)")
+    @DisplayName("TC-55 Producto desactivado → 400, no se crea (−)")
     void tc55() {
         Object id = createProduct(5);
         admin().patch("/api/products/" + id + "/deactivate").then().statusCode(204);
-        postOrder(a.token(), item(id, 1)).then().statusCode(allOf(greaterThanOrEqualTo(400), lessThan(500)));
+        assertError(postOrder(a.token(), item(id, 1)), 400);
     }
 
     @Test

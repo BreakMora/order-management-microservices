@@ -78,28 +78,28 @@ class SecurityTest {
     }
 
     @Test
-    @DisplayName("TC-18 /internal/users/{id} vía Gateway no es 2xx (−)")
+    @DisplayName("TC-18 /internal/users/{id} vía Gateway → 404 (−)")
     void tc18() {
-        admin().get("/internal/users/" + user.id()).then().statusCode(greaterThanOrEqualTo(400));
+        admin().get("/internal/users/" + user.id()).then().statusCode(404);
     }
 
     @Test
-    @DisplayName("TC-19 /internal/products/{id} vía Gateway no es 2xx (−)")
+    @DisplayName("TC-19 /internal/products/{id} vía Gateway → 404 (−)")
     void tc19() {
-        admin().get("/internal/products/" + Config.MISSING_ID).then().statusCode(greaterThanOrEqualTo(400));
+        admin().get("/internal/products/" + Config.MISSING_ID).then().statusCode(404);
     }
 
     @Test
-    @DisplayName("TC-20 POST /internal/notifications vía Gateway no es 2xx (−)")
+    @DisplayName("TC-20 POST /internal/notifications vía Gateway → 404 (−)")
     void tc20() {
         admin().body(Map.of("userId", 1, "orderId", 1, "event", "X", "status", "SENT"))
-                .post("/internal/notifications").then().statusCode(greaterThanOrEqualTo(400));
+                .post("/internal/notifications").then().statusCode(404);
     }
 
     @Test
-    @DisplayName("TC-21 PATCH /internal/credentials/{id}/deactivate vía Gateway no es 2xx (−)")
+    @DisplayName("TC-21 PATCH /internal/credentials/{id}/deactivate vía Gateway → 404 (−)")
     void tc21() {
-        admin().patch("/internal/credentials/" + user.id() + "/deactivate").then().statusCode(greaterThanOrEqualTo(400));
+        admin().patch("/internal/credentials/" + user.id() + "/deactivate").then().statusCode(404);
         login(user.username(), user.password()).then().statusCode(200); // la cuenta no fue desactivada
     }
 

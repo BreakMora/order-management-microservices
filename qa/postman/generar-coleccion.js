@@ -5,11 +5,11 @@ const fs = require('fs');
 const path = require('path');
 
 const L = "const J=()=>{try{return pm.response.json()}catch(e){return {}}};" +
-  "const LIST=(j)=>Array.isArray(j)?j:(j.content||[]);" +
-  "const UP=(it)=>Number(it.unit_price!==undefined?it.unit_price:it.unitPrice);";
+  "const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};" +
+  "const UP=(it)=>Number(it.unitPrice);";
 const st = (c, extra = '') => `${L}pm.test('status ${c}',()=>pm.response.to.have.status(${c}));${extra}`;
 const err = (c) => `pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(${c});pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});`;
-const bad = `${L}pm.test('no es 2xx',()=>pm.expect(pm.response.code).to.be.at.least(400));`;
+const bad = `${L}pm.test('404 no enrutada',()=>pm.response.to.have.status(404));`;
 const set = (v, expr) => `pm.collectionVariables.set('${v}',${expr});`;
 
 const R = (name, method, url, o = {}) => {
@@ -106,12 +106,12 @@ folder('3 Usuarios', [
 
 folder('4 Pedidos', [
   R('TC-49 USER crea pedido válido', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p1}},"quantity":2},{"productId":{{p2}},"quantity":1}]}',
-    test: st(201, `${idv('oA')}const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort()).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));`) }),
+    test: st(201, `${idv('oA')}const j=J();pm.test('CREATED',()=>pm.expect(j.status).to.eql('CREATED'));pm.test('ítems y unit_price',()=>{pm.expect(j.items).to.have.lengthOf(2);pm.expect(j.items.map(UP).sort((x,y)=>x-y)).to.eql([3.25,10.5]);});pm.test('total 24.25',()=>pm.expect(Number(j.total)).to.eql(24.25));`) }),
   order('SETUP USER B crea pedido', 'tokenB', [{ productId: '{{p2}}', quantity: 1 }], 'oB'),
   R('TC-50 Pedido sin ítems (RN-04)', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[]}', test: st(400, err(400)) }),
   R('TC-52 Cantidad 0', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p1}},"quantity":0}]}', test: st(400, err(400)) }),
-  R('TC-54 Producto inexistente', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{missingId}},"quantity":1}]}', test: st(404, err(404)) }),
-  R('TC-55 Producto desactivado', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p3}},"quantity":1}]}', test: bad }),
+  R('TC-54 Producto inexistente', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{missingId}},"quantity":1}]}', test: st(400, err(400)) }),
+  R('TC-55 Producto desactivado', 'POST', '/api/orders', { auth: A('tokenA'), body: '{"items":[{"productId":{{p3}},"quantity":1}]}', test: st(400, err(400)) }),
   R('TC-57 Crear pedido sin token', 'POST', '/api/orders', { body: '{"items":[{"productId":{{p1}},"quantity":1}]}', test: st(401) }),
   R('TC-58 USER lista solo sus pedidos', 'GET', '/api/orders', { auth: A('tokenA'),
     test: st(200, "const ids=LIST(J()).map(o=>String(o.id));pm.test('incluye el propio y no el ajeno',()=>{pm.expect(ids).to.include(String(pm.collectionVariables.get('oA')));pm.expect(ids).to.not.include(String(pm.collectionVariables.get('oB')));});") }),
