@@ -177,13 +177,24 @@ Columnas de automatización: **N** = colección Newman, **J** = REST Assured.
 | TC-M6 | Swagger UI accesible por servicio | responde | Documentación API |
 | TC-M7 | `.env` real no versionado; sin credenciales en el código (búsqueda) | ninguna | Seguridad |
 
+### 4.8 Regresión de defectos (DEF-01..DEF-04)
+
+| ID | Caso | ± | Esperado | Área / RF-RN-CU | N | J |
+|---|---|---|---|---|---|---|
+| TC-85 | ADMIN se desactiva a sí mismo (DEF-01) | − | 409 y el admin sigue iniciando sesión (200) | **RF-02 · RF-08 · RN-02** — Gestión de usuarios | ✔ | ✔ |
+| TC-86 | 404 generado por el Gateway (`/internal/**`, ruta inexistente) (DEF-03) | − | 404 con formato único (`timestamp,status,error,message,path`) | **RF-09 · RNF-07** — Errores | ✔ | ✔ |
+| TC-87 | 401 sin token (DEF-03) | − | 401 con formato único | **RF-08 · RNF-07 · RN-01** — Errores | ✔ | ✔ |
+| TC-88 | Usuario desactivado con token previo crea pedido (DEF-04) | − | 403 con formato único | **RF-02 · RF-04 · RF-08 · RN-01** — Desactivación | ✔ | ✔ |
+
+TC-48 queda como "200, solo activos" (DEF-02 corregido).
+
 ## 5. Resumen de conteo
 
 | Concepto | Cantidad |
 |---|---|
-| Casos de API/E2E numerados (`TC-01`..`TC-84`) | 84 (27 positivos, 57 negativos) |
-| Automatizados en REST Assured (`qa/api-tests`) | 83 (TC-84 es manual) |
-| Automatizados en Newman (`qa/postman`) | 48 (columna N) |
+| Casos de API/E2E numerados (`TC-01`..`TC-88`) | 88 (27 positivos, 61 negativos) |
+| Automatizados en REST Assured (`qa/api-tests`) | 87 (TC-84 es manual) |
+| Casos TC en Newman (`qa/postman`) | 52 (66 requests con pasos SETUP) |
 | Unitarios de verificación (TC-U1, TC-U2) | 2 |
 | Manuales / infraestructura (TC-M1..M7) | 7 |
 

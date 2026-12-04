@@ -1,6 +1,6 @@
 # Colección Postman / Newman
 
-- `pedidos.postman_collection.json`: 48 casos `TC-xx` del plan (más pasos `SETUP`),
+- `pedidos.postman_collection.json`: 52 casos `TC-xx` del plan (más pasos `SETUP`),
   encadenados: login admin → registro y login de usuarios A, B y C → productos →
   seguridad → usuarios → pedidos → estados → notificaciones. Los IDs, tokens y el
   sufijo único se guardan como variables de colección, así que se puede repetir sin limpiar la BD.

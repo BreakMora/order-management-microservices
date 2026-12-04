@@ -1,6 +1,6 @@
 # Pruebas de API (REST Assured + JUnit 5)
 
-Proyecto Maven independiente (no es módulo del repo del backend). Cubre `TC-01`..`TC-83`
+Proyecto Maven independiente (no es módulo del repo del backend). Cubre `TC-01`..`TC-88` (sin TC-84, manual)
 de `qa/PLAN_DE_PRUEBAS.md` (cada `@DisplayName` lleva su ID). Compila con el JDK 25 por
 Maven Toolchains (`maven-toolchains-plugin`, `release 21`), igual que el backend.
 Versiones verificadas en Maven Central: REST Assured 7.0.0 (+ json-path y jackson-databind 2.23.0, que ya no vienen incluidos), JUnit 5.14.5, Surefire 3.6.1,

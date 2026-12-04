@@ -1,46 +1,45 @@
 # Reporte de calidad — Fase 2
 
-Fecha de ejecución: 2026-12-04. Sistema bajo prueba: stack de `docker compose` ya levantado desde
+Fecha de ejecución: 2026-12-04 (primera pasada y regresión final). Sistema bajo prueba: stack de `docker compose` ya levantado desde
 `pedidos-backend` (8 contenedores, todos `healthy`), integrado en `main` (commit `c9c9e90`).
 Gateway `http://localhost:8080`, Mailpit `http://localhost:8025`. Plan: `qa/PLAN_DE_PRUEBAS.md`.
 
-## 1. Resumen
+## 1. Resumen (regresión final, tras las correcciones DEF-01..04)
+
+Backend en `main` commit `2c64d67`. Resultados de la primera ejecución entre paréntesis.
 
 | Prueba | Ejecutadas | Pasan | Fallan |
 |---|---|---|---|
-| Newman (colección, 48 casos TC + 13 pasos SETUP) | 61 requests / 110 aserciones | 61 / 110 | 0 |
-| REST Assured (`TC-01`..`TC-83`) | 83 | 82 | 1 (TC-48 → DEF-02) |
+| Newman (52 casos TC + pasos SETUP) | 66 requests / 119 aserciones | 66 / 119 | 0 (antes 61 / 110, 0) |
+| REST Assured (`TC-01`..`TC-83`, `TC-85`..`TC-88`) | 87 | 87 | 0 (antes 82 de 83) |
 | Manual TC-84 (notification-service detenido; el pedido no falla) | 1 | 1 | 0 |
-| Unitarias del backend (`mvnw.cmd verify` en la raíz) | 56 | 56 | 0 |
-| **Casos TC del plan (84)** | **84** | **83** | **1** |
+| Unitarias del backend (`mvnw.cmd -B verify` en la raíz) | 61 | 61 | 0 (antes 56) |
+| **Casos TC del plan (88)** | **88** | **88** | **0** |
 
-El E2E con correo pasó: TC-82 y TC-83 verifican en la API de Mailpit exactamente un correo al
-crear el pedido y uno por cada cambio de estado, dirigido al email del usuario. TC-77/78 confirman
-notificaciones `SENT` en Notification. TC-23 confirma que 8081–8085 y 5432 no se exponen al host.
+El E2E con correo pasa: TC-82 y TC-83 verifican en la API de Mailpit un correo al crear el pedido
+y uno por cada cambio de estado, dirigido al email del usuario. TC-77/78 confirman notificaciones
+`SENT`. TC-23 confirma que 8081–8085 y 5432 no se exponen al host.
 
-Nota de la ejecución: el primer intento de Newman tuvo una aserción fallida de TC-49 por un error
-de la propia prueba (orden de un arreglo con `sort()` lexicográfico); se corrigió y no es un
-defecto del backend. Las pruebas REST Assured necesitaron agregar `jackson-databind` al `pom` de QA
-(REST Assured 7 ya no lo trae). Tampoco es defecto del backend.
+Notas de la primera ejecución (no eran defectos del backend): una aserción de TC-49 en Newman fallaba
+por un `sort()` lexicográfico de la prueba, y REST Assured 7 requirió agregar `jackson-databind` al `pom` de QA.
 
 ## 2. Cobertura (JaCoCo, RNF-08)
 
 | Módulo | Líneas de la capa de servicio | Cobertura servicio | Cobertura total del módulo |
 |---|---|---|---|
 | auth-service | 39 / 39 | 100 % | 56,6 % |
-| user-service | 32 / 32 | 100 % | 69,4 % |
+| user-service | 33 / 33 | 100 % | 69,9 % |
 | product-service | 23 / 23 | 100 % | 79,2 % |
-| order-service | 35 / 35 | 100 % | 69,3 % |
+| order-service | 38 / 38 | 100 % | 63,8 % |
 | notification-service | 42 / 42 | 100 % | 83,1 % |
-| api-gateway | sin capa de servicio | n/a | 87,8 % |
+| api-gateway | sin capa de servicio | n/a | 87,7 % |
 
-`mvnw.cmd -B verify` terminó en `BUILD SUCCESS` y el `jacoco:check` (80 % en servicio) se cumplió
-en todos los módulos con capa de servicio. **RNF-08: cumple.** Los reportes HTML están en
-`<módulo>/target/site/jacoco/`.
+`mvnw.cmd -B verify` termina en `BUILD SUCCESS` y el `jacoco:check` (80 % en servicio) se cumple
+en todos los módulos con capa de servicio. **RNF-08: cumple.** Reportes en `<módulo>/target/site/jacoco/`.
 
 ## 3. Rendimiento de autenticación (RNF-02, < 200 ms)
 
-Medición con `curl` desde el host, 20 llamadas secuenciales por el Gateway:
+Medición de la primera ejecución (no repetida tras las correcciones, que no tocan la ruta de login) con `curl` desde el host, 20 llamadas secuenciales por el Gateway:
 
 | Operación | Promedio | Mínimo | Máximo |
 |---|---|---|---|
@@ -56,15 +55,14 @@ notification 198, postgres 96, mailpit 27 → **≈ 1,36 GiB en total**, bajo el
 
 ## 5. Defectos
 
-| ID | Severidad | Título | Estado |
-|---|---|---|---|
-| [DEF-01](defectos/DEF-01.md) | Alta | El ADMIN puede desactivarse a sí mismo y deja el sistema sin administrador | Abierto |
-| [DEF-04](defectos/DEF-04.md) | Media | Un usuario desactivado conserva un token válido hasta que expira (puede crear pedidos) | Abierto, a decidir |
-| [DEF-02](defectos/DEF-02.md) | Baja | `?all=true` de un USER responde 403 en vez de ignorarse (decisión A-05) | Abierto |
-| [DEF-03](defectos/DEF-03.md) | Baja | Los 404 del Gateway no usan el formato de error único | Abierto |
+| ID | Severidad | Título | Corrección | Estado |
+|---|---|---|---|---|
+| [DEF-01](defectos/DEF-01.md) | Alta | El ADMIN puede desactivarse a sí mismo y deja el sistema sin administrador | `c6f8b26` | **Cerrado** 2026-12-04 (TC-85) |
+| [DEF-04](defectos/DEF-04.md) | Media | Usuario desactivado con token previo puede crear pedidos | `8e9ec5c` | **Cerrado** 2026-12-04 (TC-88); limitación residual aceptada, ver sección 7 |
+| [DEF-02](defectos/DEF-02.md) | Baja | `?all=true` de un USER responde 403 en vez de ignorarse | `7dcbb33` | **Cerrado** 2026-12-04 (TC-48) |
+| [DEF-03](defectos/DEF-03.md) | Baja | Los 404/401 del Gateway no usan el formato de error único | `95b9254` | **Cerrado** 2026-12-04 (TC-86, TC-87) |
 
-Por severidad: Crítica 0 · Alta 1 · Media 1 · Baja 2. Criterio de aceptación del plan (0 críticos o
-altos abiertos): **no se cumple por DEF-01** hasta que se corrija.
+Abiertos: 0. Criterio de aceptación del plan (0 críticos o altos abiertos): **se cumple**.
 
 ## 6. Observaciones y riesgos
 
@@ -79,6 +77,16 @@ altos abiertos): **no se cumple por DEF-01** hasta que se corrija.
   sin tocar el stack.
 - Propuesta: añadir a la suite un TC para DEF-01 (admin no se desactiva) y otro para DEF-04 una vez
   decidido el comportamiento esperado.
+
+## 7. Limitaciones conocidas
+
+- **Token vigente hasta 1 h tras desactivar un usuario (DEF-04, aceptada).** El JWT no tiene estado:
+  las lecturas y demás operaciones con un token emitido antes de la desactivación siguen siendo
+  válidas hasta que expira (máximo 1 h). Solo crear pedidos se bloquea de inmediato (403), porque
+  Order consulta el estado del usuario en User Service. Mitigación fuera de alcance: lista de
+  revocación o tokens de vida corta con refresh.
+- RNF-02 se midió sin carga concurrente.
+- No se ejecutaron TC-M2, TC-M3, TC-M5, TC-M6 y TC-M7 (ver sección 6).
 
 ## 7. Cómo repetir
 
