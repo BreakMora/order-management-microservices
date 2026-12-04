@@ -2350,6 +2350,196 @@
           }
         }
       ]
+    },
+    {
+      "name": "7 Regresión de defectos (DEF-01..DEF-04)",
+      "item": [
+        {
+          "name": "TC-85 ADMIN no puede desactivarse a sí mismo (DEF-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.collectionVariables.get('tokenAdmin').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');pm.collectionVariables.set('adminId',JSON.parse(atob(b)).sub);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 409',()=>pm.response.to.have.status(409));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(409);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{adminId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{adminId}}",
+                "deactivate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-85b El admin sigue pudiendo iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{adminUsername}}\",\"password\":\"{{adminPassword}}\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-86 404 del Gateway con formato único (DEF-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 404',()=>pm.response.to.have.status(404));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(404);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "users",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-87 401 sin token con formato único (DEF-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 401',()=>pm.response.to.have.status(401));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(401);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-88 Usuario desactivado con token previo no crea pedidos (DEF-04)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const J=()=>{try{return pm.response.json()}catch(e){return {}}};const LIST=(j)=>{pm.expect(j).to.be.an('array');return j;};const UP=(it)=>Number(it.unitPrice);pm.test('status 403',()=>pm.response.to.have.status(403));pm.test('formato de error',()=>{const j=J();pm.expect(j.status).to.eql(403);pm.expect(j).to.have.property('message');pm.expect(j).to.have.property('path');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"productId\":{{p1}},\"quantity\":1}]}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

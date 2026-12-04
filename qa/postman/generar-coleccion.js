@@ -145,6 +145,16 @@ folder('6 Notificaciones', [
   R('TC-79 USER consulta notificaciones', 'GET', '/api/notifications', { auth: A('tokenA'), test: st(403, err(403)) }),
 ]);
 
+folder('7 Regresión de defectos (DEF-01..DEF-04)', [
+  R('TC-85 ADMIN no puede desactivarse a sí mismo (DEF-01)', 'PATCH', '/api/users/{{adminId}}/deactivate', { auth: A('tokenAdmin'),
+    pre: "const b=pm.collectionVariables.get('tokenAdmin').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');pm.collectionVariables.set('adminId',JSON.parse(atob(b)).sub);",
+    test: st(409, err(409)) }),
+  R('TC-85b El admin sigue pudiendo iniciar sesión', 'POST', '/api/auth/login', { body: '{"username":"{{adminUsername}}","password":"{{adminPassword}}"}', test: st(200) }),
+  R('TC-86 404 del Gateway con formato único (DEF-03)', 'GET', '/internal/users/1', { auth: A('tokenAdmin'), test: st(404, err(404)) }),
+  R('TC-87 401 sin token con formato único (DEF-03)', 'GET', '/api/orders', { test: st(401, err(401)) }),
+  R('TC-88 Usuario desactivado con token previo no crea pedidos (DEF-04)', 'POST', '/api/orders', { auth: A('tokenC'), body: '{"items":[{"productId":{{p1}},"quantity":1}]}', test: st(403, err(403)) }),
+]);
+
 const col = {
   info: { name: 'Pedidos - API v1 (QA)', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     description: 'Flujo feliz y negativos principales. Cada request lleva el ID TC-xx de qa/PLAN_DE_PRUEBAS.md. Requiere adminUsername/adminPassword en el environment (ver README).' },

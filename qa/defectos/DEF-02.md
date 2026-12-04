@@ -4,7 +4,8 @@
 - **Componente:** product-service (`GET /api/products?all=true`)
 - **Requerimientos:** RF-03, RN-02 · Decisión A-05 de `docs/CONTRATO_API.md`
 - **Prueba:** TC-48 (`ProductsTest.tc48`)
-- **Estado:** Abierto
+- **Estado:** Cerrado (2026-12-04). Corrección en el commit `7dcbb33`; integrada en `main` (`2c64d67`).
+- **Verificación:** TC-48 (REST Assured): USER con ?all=true → 200 y sin productos inactivos.
 
 ## Pasos
 1. Registrar un usuario USER e iniciar sesión.

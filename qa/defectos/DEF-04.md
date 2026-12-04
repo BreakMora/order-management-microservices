@@ -3,7 +3,8 @@
 - **Severidad:** Media
 - **Componente:** auth-service / api-gateway (validación del JWT)
 - **Requerimientos:** RF-02 ("desactivar"), RF-08, RN-01
-- **Estado:** Abierto, pendiente de decisión de la supervisora (puede ser una limitación aceptada del JWT sin estado)
+- **Estado:** Cerrado (2026-12-04). Corrección en el commit `8e9ec5c`; integrada en `main` (`2c64d67`).
+- **Verificación:** TC-88: usuario desactivado con token previo → POST /api/orders da 403 en formato único.
 
 ## Pasos
 1. Registrar un usuario y iniciar sesión (guardar el token).
@@ -23,3 +24,6 @@ el contrato declare explícitamente que el token sigue vigente hasta su expiraci
 ## Notas
 Una opción barata: que el Gateway o Order consulten el estado activo del usuario, o reducir el
 tiempo de vida del token. Si se acepta la limitación, documentarla en el contrato.
+
+## Resolución
+Decisión de la supervisora (`docs/CONTRATO_API.md`): crear pedido con usuario desactivado → 403 (Order consulta el estado en User). **Limitación aceptada:** las demás operaciones con un token emitido antes de la desactivación siguen válidas hasta 1 h (JWT sin estado). Ver "Limitaciones conocidas" en `REPORTE_CALIDAD.md`.

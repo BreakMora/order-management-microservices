@@ -3,7 +3,8 @@
 - **Severidad:** Alta
 - **Componente:** user-service / auth-service (`PATCH /api/users/{id}/deactivate`)
 - **Requerimientos:** RF-02, RF-08, RN-02
-- **Estado:** Abierto (reportado a la supervisora)
+- **Estado:** Cerrado (2026-12-04). Corrección en el commit `c6f8b26`; integrada en `main` (`2c64d67`).
+- **Verificación:** TC-85 (Newman y REST Assured): PATCH al propio admin → 409 y el login sigue en 200.
 
 ## Pasos
 1. Iniciar sesión con el admin inicial (`ADMIN_USERNAME`/`ADMIN_PASSWORD`) y obtener el token.
