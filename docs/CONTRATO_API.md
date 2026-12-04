@@ -78,3 +78,18 @@ cambio de estado. En `notifications`, `status` toma los valores `SENT` o `FAILED
 
 - `credentials` agrega `user_id`, una referencia lógica al perfil en User Service
   necesaria para el `sub` del JWT. Sigue sin haber claves foráneas entre bases.
+
+## Decisiones de la supervisora sobre ambigüedades (A-01..A-13 del plan de QA)
+
+| ID | Decisión |
+|---|---|
+| A-01 | `/internal/**` por el Gateway → **404** (no hay ruta) |
+| A-02 / A-03 | Producto inexistente o desactivado al crear un pedido → **400** (es un dato inválido en el cuerpo); no se crea el pedido |
+| A-04 / A-07 | Login con credenciales malas o usuario desactivado → **401** |
+| A-05 | `?all=true` de un USER se ignora: ve solo los activos (200) |
+| A-06 | Transición al mismo estado → **409** |
+| A-08 | JSON en camelCase: `id`, `userId`, `status`, `items[].productId`, `items[].quantity`, `items[].unitPrice`, `total`, `createdAt` |
+| A-09 | Las listas son arreglos planos (sin paginación) |
+| A-10 | Requerimientos de la Tarea #2 en `docs/REQUISITOS.md` |
+| A-12 | Username o email duplicado → **409** |
+| A-13 | Los ids son numéricos (`Long`, autoincremental) |
