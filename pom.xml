@@ -81,21 +81,6 @@
   <build>
     <plugins>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-toolchains-plugin</artifactId>
-        <version>3.3.0</version>
-        <executions>
-          <execution>
-            <goals><goal>toolchain</goal></goals>
-          </execution>
-        </executions>
-        <configuration>
-          <toolchains>
-            <jdk><version>25</version></jdk>
-          </toolchains>
-        </configuration>
-      </plugin>
-      <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
@@ -136,4 +121,33 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <!-- Opcional: si existe ~/.m2/toolchains.xml (máquina de Edgar y CI) se compila con el JDK 25 de toolchains.
+         Sin ese archivo se usa el JDK del PATH/JAVA_HOME (21 o superior). El bytecode es release 21 en ambos casos. -->
+    <profile>
+      <id>toolchain-jdk25</id>
+      <activation>
+        <file><exists>${user.home}/.m2/toolchains.xml</exists></file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-toolchains-plugin</artifactId>
+            <version>3.3.0</version>
+            <executions>
+              <execution>
+                <goals><goal>toolchain</goal></goals>
+              </execution>
+            </executions>
+            <configuration>
+              <toolchains>
+                <jdk><version>25</version></jdk>
+              </toolchains>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

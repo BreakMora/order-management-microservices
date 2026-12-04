@@ -1,5 +1,9 @@
 # Sistema de Gestión de Pedidos — Microservicios
 
+[![CI](https://github.com/BreakMora/order-management-microservices/actions/workflows/ci.yml/badge.svg)](https://github.com/BreakMora/order-management-microservices/actions/workflows/ci.yml)
+
+> ¿Primera vez en el repo? Lee [CONTRIBUTING.md](CONTRIBUTING.md): preparar la máquina, levantar el sistema y el flujo de ramas y Pull Requests.
+
 Proyecto final de Lenguajes de Programación (UTP, II semestre 2026).
 Integrantes: Francisco Candanedo y Edgar Mora.
 
@@ -25,7 +29,7 @@ Solo se exponen **8080** (Gateway) y **8025** (Mailpit web). El resto vive en la
 
 ## Requisitos
 
-- JDK 25 en `C:\Program Files\Java\jdk-25` registrado en `~/.m2/toolchains.xml` (Maven Toolchains; el bytecode es `release 21`). No hace falta tocar `JAVA_HOME`.
+- JDK 21 o superior en `JAVA_HOME`. Si tienes `~/.m2/toolchains.xml` con un JDK 25, el build lo usa automáticamente (perfil `toolchain-jdk25`). El bytecode es siempre `release 21`.
 - Docker con Compose v2.
 - No hace falta tener Maven: se usa el wrapper (`mvnw` / `mvnw.cmd`).
 
@@ -109,3 +113,9 @@ Swagger UI de cada servicio (no se expone al exterior): dentro de la red del com
 | `order-service` | Pedidos, validación contra Product, `unit_price`, máquina de estados |
 | `notification-service` | Correo por SMTP (Mailpit) y registro SENT/FAILED |
 | `api-gateway` | Spring Cloud Gateway: valida JWT, reescribe `X-User-*`, no enruta `/internal/**` |
+
+## Seguridad
+
+- El repo es público: nunca subas `.env`, contraseñas, tokens ni datos personales.
+- `.env.example` solo trae valores de ejemplo. **Cámbialos todos** antes de desplegar, sobre todo `JWT_SECRET` (mínimo 32 caracteres) y `ADMIN_PASSWORD`.
+- Solo se exponen al host el Gateway (8080) y Mailpit (8025).

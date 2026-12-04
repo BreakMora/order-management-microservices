@@ -26,3 +26,10 @@ allure-report/
 Thumbs.db
 qa/postman/reports/
 qa/api-tests/target/
+
+# Entregables con datos personales (cédulas): no van al repo público
+docs/entrega/
+
+# Frontend (cuando exista)
+node_modules/
+dist/
