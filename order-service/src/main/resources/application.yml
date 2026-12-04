@@ -1,0 +1,26 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/order_db}
+    username: ${DB_USER:order_svc}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+clients:
+  product-url: ${PRODUCT_SERVICE_URL:http://product-service:8083}
+  notification-url: ${NOTIFICATION_SERVICE_URL:http://notification-service:8085}

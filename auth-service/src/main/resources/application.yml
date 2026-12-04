@@ -1,0 +1,36 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/auth_db}
+    username: ${DB_USER:auth_svc}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+clients:
+  user-url: ${USER_SERVICE_URL:http://user-service:8082}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-seconds: 3600
+
+# Admin inicial: se crea al arrancar si no existe (no va en migraciones ni en el código)
+admin:
+  username: ${ADMIN_USERNAME:}
+  password: ${ADMIN_PASSWORD:}
+  name: ${ADMIN_NAME:Administrador}
+  email: ${ADMIN_EMAIL:admin@pedidos.local}
