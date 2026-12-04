@@ -62,6 +62,7 @@ public class UserService {
     @Transactional
     public void deactivate(CurrentUser caller, long id) {
         caller.requireAdmin();
+        if (caller.id() == id) throw ApiException.conflict("Un administrador no puede desactivarse a sí mismo");
         User u = find(id);
         u.setActive(false);
         repo.save(u);

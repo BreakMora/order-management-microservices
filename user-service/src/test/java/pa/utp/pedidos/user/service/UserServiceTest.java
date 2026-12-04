@@ -133,6 +133,13 @@ class UserServiceTest {
     }
 
     @Test
+    void adminNoPuedeDesactivarseASiMismoDa409() {
+        status(() -> service.deactivate(ADMIN, 1), HttpStatus.CONFLICT);
+        verify(repo, never()).save(any());
+        verify(authClient, never()).deactivateCredentials(1L);
+    }
+
+    @Test
     void deactivateSoloAdmin() {
         status(() -> service.deactivate(USER5, 5), HttpStatus.FORBIDDEN);
         verify(authClient, never()).deactivateCredentials(5L);
