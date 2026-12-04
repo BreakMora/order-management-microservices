@@ -93,3 +93,12 @@ cambio de estado. En `notifications`, `status` toma los valores `SENT` o `FAILED
 | A-10 | Requerimientos de la Tarea #2 en `docs/REQUISITOS.md` |
 | A-12 | Username o email duplicado → **409** |
 | A-13 | Los ids son numéricos (`Long`, autoincremental) |
+
+## Decisiones sobre defectos de QA (2026-12-04)
+
+| Defecto | Decisión |
+|---|---|
+| DEF-01 | Un ADMIN no puede desactivarse a sí mismo → **409** |
+| DEF-02 | Se mantiene A-05: `?all=true` de un USER se ignora (200, solo activos) |
+| DEF-03 | Los errores generados por el Gateway (401/403/404) también usan el formato único |
+| DEF-04 | Crear un pedido con un usuario desactivado → **403** (Order consulta el estado en User). **Limitación aceptada:** las demás operaciones con un token emitido antes de la desactivación siguen válidas hasta que expira (máximo 1 h), por ser un JWT sin estado. Mitigación fuera de alcance: lista de revocación o tokens de vida corta con refresh |
