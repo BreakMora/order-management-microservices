@@ -1,5 +1,5 @@
 # Solo copia el jar ya compilado (mvnw.cmd -DskipTests package). JRE, no JDK.
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 ARG SERVICE
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
