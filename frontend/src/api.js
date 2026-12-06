@@ -1,9 +1,11 @@
 const KEY = 'token'
 let onUnauthorized = () => {}
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
-export const getToken = () => sessionStorage.getItem(KEY)
-export const setToken = (t) => sessionStorage.setItem(KEY, t)
-export const clearToken = () => sessionStorage.removeItem(KEY)
+// En dev usa localStorage para que la sesión sobreviva a recargas y pestañas; en producción, sessionStorage
+const store = import.meta.env.DEV ? localStorage : sessionStorage
+export const getToken = () => store.getItem(KEY)
+export const setToken = (t) => store.setItem(KEY, t)
+export const clearToken = () => store.removeItem(KEY)
 
 export function parseJwt(token) {
   try {
