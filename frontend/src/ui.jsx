@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { STATUS_ES } from './api.js'
 
 export function Alert({ kind = 'error', children, onClose }) {
   if (!children) return null
@@ -11,21 +12,44 @@ export function Alert({ kind = 'error', children, onClose }) {
 }
 
 export function Badge({ value }) {
-  return <span className={`badge b-${String(value).toLowerCase()}`}>{value}</span>
+  return <span className={`badge b-${String(value).toLowerCase()}`}>{STATUS_ES[value] || value}</span>
+}
+
+export function Modal({ onClose, wide, children }) {
+  useEffect(() => {
+    const h = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className={wide ? 'modal wide' : 'modal'} onClick={(e) => e.stopPropagation()}>{children}</div>
+    </div>
+  )
 }
 
 export function Confirm({ text, onYes, onNo }) {
   return (
-    <div className="modal-bg" onClick={onNo}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <p>{text}</p>
-        <div className="row end">
-          <button className="btn ghost" onClick={onNo}>Cancelar</button>
-          <button className="btn danger" onClick={onYes}>Confirmar</button>
-        </div>
+    <Modal onClose={onNo}>
+      <p>{text}</p>
+      <div className="row end">
+        <button className="btn ghost" onClick={onNo}>Cancelar</button>
+        <button className="btn danger" onClick={onYes}>Confirmar</button>
       </div>
-    </div>
+    </Modal>
   )
+}
+
+// Evita envíos simultáneos: el candado es síncrono (ref), no depende del render
+export function useBusy() {
+  const [busy, setBusy] = useState(false)
+  const lock = useRef(false)
+  const run = async (fn) => {
+    if (lock.current) return
+    lock.current = true; setBusy(true)
+    try { await fn() } finally { lock.current = false; setBusy(false) }
+  }
+  return [busy, run]
 }
 
 export function useLoad(fn, deps = []) {

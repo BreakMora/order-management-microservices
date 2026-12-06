@@ -1,25 +1,25 @@
 import { useState } from 'react'
 import { api, money } from '../api.js'
-import { Alert, useFlash, useLoad } from '../ui.jsx'
+import { Alert, useBusy, useFlash, useLoad } from '../ui.jsx'
 
 export default function NewOrder({ go }) {
   const { data: products, error, loading } = useLoad(() => api('/products'))
   const [qty, setQty] = useState({})
-  const [busy, setBusy] = useState(false)
+  const [busy, run] = useBusy()
   const flash = useFlash()
 
   const lines = (products || []).filter((p) => qty[p.id] > 0)
   const total = lines.reduce((s, p) => s + p.price * qty[p.id], 0)
   const setQ = (id, v) => setQty({ ...qty, [id]: Math.max(0, Math.min(999, parseInt(v, 10) || 0)) })
 
-  async function submit() {
-    flash.clear(); setBusy(true)
+  const submit = () => run(async () => {
+    flash.clear()
     try {
       const o = await api('/orders', { method: 'POST', body: { items: lines.map((p) => ({ productId: p.id, quantity: qty[p.id] })) } })
       flash.ok(`Pedido #${o.id} creado (total ${money(o.total)}).`)
       setQty({})
-    } catch (e) { flash.fail(e) } finally { setBusy(false) }
-  }
+    } catch (e) { flash.fail(e) }
+  })
 
   return (
     <section>

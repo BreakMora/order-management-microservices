@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { api, fmtDate, money, NEXT_STATUS } from '../api.js'
-import { Alert, Badge, Confirm, useFlash, useLoad } from '../ui.jsx'
+import { api, fmtDate, money, NEXT_STATUS, STATUS_ES } from '../api.js'
+import { Alert, Badge, Confirm, Modal, useFlash, useLoad } from '../ui.jsx'
 
 const LABEL = { CONFIRMED: 'Confirmar', SHIPPED: 'Enviar', DELIVERED: 'Entregar', CANCELLED: 'Cancelar' }
 
@@ -12,7 +12,7 @@ export default function Orders({ session }) {
   const flash = useFlash()
 
   const names = useLoad(() => api(isAdmin ? '/products?all=true' : '/products').catch(() => []))
-  const pname = (id) => names.data?.find((p) => p.id === id)?.name || `Producto #${id}`
+  const pname = (id) => names.data?.find((p) => p.id === id)?.name || `Producto #${id} (ya no disponible)`
 
   async function open(id) {
     flash.clear()
@@ -22,7 +22,7 @@ export default function Orders({ session }) {
     setPending(null)
     try {
       await api(`/orders/${order.id}/status`, { method: 'PATCH', body: { status } })
-      flash.ok(`Pedido #${order.id} → ${status}`)
+      flash.ok(`Pedido #${order.id} → ${STATUS_ES[status]}`)
       setDetail(null); reload()
     } catch (e) { flash.fail(e) }
   }
@@ -61,8 +61,8 @@ export default function Orders({ session }) {
         </div>
       )}
       {detail && (
-        <div className="modal-bg" onClick={() => setDetail(null)}>
-          <div className="modal wide" onClick={(e) => e.stopPropagation()}>
+        <Modal wide onClose={() => setDetail(null)}>
+          <>
             <div className="row between"><h3>Pedido #{detail.id}</h3><Badge value={detail.status} /></div>
             <p className="muted">{fmtDate(detail.createdAt)}{isAdmin && ` · usuario ${detail.userId}`}</p>
             <div className="table-wrap">
@@ -80,8 +80,8 @@ export default function Orders({ session }) {
             </div>
             <p className="row end"><strong>Total: {money(detail.total)}</strong></p>
             <div className="row end">{actions(detail)}<button className="btn ghost" onClick={() => setDetail(null)}>Cerrar</button></div>
-          </div>
-        </div>
+          </>
+        </Modal>
       )}
       {pending && <Confirm text={`¿Cancelar el pedido #${pending.order.id}? No se puede deshacer.`} onYes={() => change(pending)} onNo={() => setPending(null)} />}
     </section>

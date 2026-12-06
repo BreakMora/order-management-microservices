@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, money } from '../api.js'
-import { Alert, Badge, Confirm, useFlash, useLoad } from '../ui.jsx'
+import { Alert, Badge, Confirm, Modal, useBusy, useFlash, useLoad } from '../ui.jsx'
 
 const EMPTY = { name: '', description: '', price: '' }
 
@@ -9,19 +9,20 @@ export default function Products() {
   const { data, error, loading, reload } = useLoad(() => api(all ? '/products?all=true' : '/products'), [all])
   const [form, setForm] = useState(null)
   const [del, setDel] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, run] = useBusy()
   const flash = useFlash()
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  async function save(e) {
-    e.preventDefault(); flash.clear(); setBusy(true)
+  const save = (e) => { e.preventDefault(); run(doSave) }
+  async function doSave() {
+    flash.clear()
     const body = { name: form.name, description: form.description, price: Number(form.price) }
     try {
       if (form.id) await api(`/products/${form.id}`, { method: 'PUT', body })
       else await api('/products', { method: 'POST', body })
       flash.ok(form.id ? 'Producto actualizado.' : 'Producto creado.')
       setForm(null); reload()
-    } catch (e2) { flash.fail(e2) } finally { setBusy(false) }
+    } catch (e2) { flash.fail(e2) }
   }
   async function deactivate(p) {
     setDel(null)
@@ -65,8 +66,8 @@ export default function Products() {
         </div>
       )}
       {form && (
-        <div className="modal-bg" onClick={() => setForm(null)}>
-          <form className="modal form" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+        <Modal onClose={() => setForm(null)}>
+          <form className="form" onSubmit={save}>
             <h3>{form.id ? `Editar producto #${form.id}` : 'Nuevo producto'}</h3>
             <label>Nombre<input value={form.name} onChange={set('name')} required /></label>
             <label>Descripción<input value={form.description} onChange={set('description')} /></label>
@@ -76,7 +77,7 @@ export default function Products() {
               <button className="btn primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
       {del && <Confirm text={`¿Desactivar "${del.name}"? Dejará de estar disponible para pedidos.`} onYes={() => deactivate(del)} onNo={() => setDel(null)} />}
     </section>
