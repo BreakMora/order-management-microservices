@@ -34,7 +34,7 @@ Navegador ──► http://<servidor>:3000
   [`docs/CONTRATO_API.md`](../docs/CONTRATO_API.md): endpoints, roles (`ADMIN`, `USER`),
   cuerpos de las peticiones y códigos de error. Nunca uses `/internal/**` ni los puertos
   internos de los servicios.
-- **Token:** guárdalo en memoria o en `sessionStorage` (no en `localStorage`) y envíalo en
+- **Token:** guárdalo en memoria o en `sessionStorage` (no en `localStorage`). En el front React, en desarrollo (`npm run dev`) se usa `localStorage` a propósito para que la sesión sobreviva a recargas; en producción (build) se usa `sessionStorage` (ver `src/api.js`) y envíalo en
   el encabezado `Authorization: Bearer <token>`. Si una respuesta es `401`, borra el token
   y vuelve al login. Un `403` significa que el rol no tiene permiso.
 - Los errores siguen siempre el mismo formato:
