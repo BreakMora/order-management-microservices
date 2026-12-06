@@ -177,6 +177,17 @@ services:
       <<: *health
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
 
+  # Frontend React servido por nginx; /api/ se reenvía al Gateway (mismo origen)
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    networks: [pedidos]
+
 networks:
   pedidos:
 
