@@ -12,11 +12,22 @@ export default function Orders({ session }) {
   const flash = useFlash()
 
   const names = useLoad(() => api(isAdmin ? '/products?all=true' : '/products').catch(() => []))
-  const pname = (id) => names.data?.find((p) => p.id === id)?.name || `Producto #${id} (ya no disponible)`
+  const [extra, setExtra] = useState({}) // nombres de productos que no están en /products (p. ej. desactivados)
+  const pname = (id) => names.data?.find((p) => p.id === id)?.name || extra[id] || `Producto #${id}`
+  const users = useLoad(() => (isAdmin ? api('/users').catch(() => []) : Promise.resolve([])))
+  const uname = (id) => users.data?.find((u) => String(u.id) === String(id))?.name || id
 
   async function open(id) {
     flash.clear()
-    try { setDetail(await api(`/orders/${id}`)) } catch (e) { flash.fail(e) }
+    try {
+      const d = await api(`/orders/${id}`)
+      setDetail(d)
+      const known = (pid) => names.data?.some((p) => p.id === pid) || extra[pid]
+      const missing = [...new Set((d.items || []).map((i) => i.productId))].filter((pid) => !known(pid))
+      const found = {}
+      await Promise.all(missing.map((pid) => api(`/products/${pid}`).then((pr) => { found[pid] = pr.name }).catch(() => {})))
+      if (Object.keys(found).length) setExtra((x) => ({ ...x, ...found }))
+    } catch (e) { flash.fail(e) }
   }
   async function change({ order, status }) {
     setPending(null)
@@ -49,7 +60,7 @@ export default function Orders({ session }) {
               {rows.map((o) => (
                 <tr key={o.id}>
                   <td data-l="#">{o.id}</td>
-                  {isAdmin && <td data-l="Usuario">{o.userId}</td>}
+                  {isAdmin && <td data-l="Usuario">{uname(o.userId)}</td>}
                   <td data-l="Estado"><Badge value={o.status} /></td>
                   <td data-l="Total">{money(o.total)}</td>
                   <td data-l="Fecha">{fmtDate(o.createdAt)}</td>
@@ -64,7 +75,7 @@ export default function Orders({ session }) {
         <Modal wide onClose={() => setDetail(null)}>
           <>
             <div className="row between"><h3>Pedido #{detail.id}</h3><Badge value={detail.status} /></div>
-            <p className="muted">{fmtDate(detail.createdAt)}{isAdmin && ` · usuario ${detail.userId}`}</p>
+            <p className="muted">{fmtDate(detail.createdAt)}{isAdmin && ` · usuario ${uname(detail.userId)}`}</p>
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
