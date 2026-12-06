@@ -47,6 +47,9 @@ tr.dim td{opacity:.55}
 .total-bar{margin-top:14px;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;position:sticky;bottom:8px}
 .filter{margin-bottom:12px}.filter input{max-width:240px}
 @media(max-width:640px){
+  .nav{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:8px 12px}
+  .nav nav{flex:none;flex-wrap:nowrap}.tab,.brand,.who{white-space:nowrap}
+  .container{padding:14px 12px}
   table,thead,tbody,tr,td{display:block}thead{display:none}
   tr{border-bottom:2px solid var(--bd);padding:6px 0}
   td{border:0;padding:4px 12px;display:flex;justify-content:space-between;gap:12px}
