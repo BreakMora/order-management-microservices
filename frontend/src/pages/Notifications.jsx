@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { api, fmtDate, STATUS_ES } from '../api.js'
 import { Alert, Badge, useLoad } from '../ui.jsx'
 
+const EVENTS = { ORDER_CREATED: 'Pedido creado', ORDER_STATUS_CHANGED: 'Cambio de estado' }
+
 export default function Notifications() {
   const [input, setInput] = useState('')
   const [orderId, setOrderId] = useState('')
@@ -26,7 +28,7 @@ export default function Notifications() {
               {[...data].sort((a, b) => b.id - a.id).map((n) => (
                 <tr key={n.id}>
                   <td data-l="#">{n.id}</td><td data-l="Usuario">{n.userId ?? '-'}</td><td data-l="Pedido">{n.orderId ?? '-'}</td>
-                  <td data-l="Evento">{n.event || '-'}</td><td data-l="Estado pedido">{n.orderStatus ? STATUS_ES[n.orderStatus] || n.orderStatus : '-'}</td>
+                  <td data-l="Evento">{EVENTS[n.event] || n.event || '-'}</td><td data-l="Estado pedido">{n.orderStatus ? STATUS_ES[n.orderStatus] || n.orderStatus : '-'}</td>
                   <td data-l="Envío"><Badge value={n.status} /></td><td data-l="Fecha">{fmtDate(n.createdAt)}</td>
                 </tr>
               ))}

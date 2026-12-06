@@ -20,13 +20,13 @@ export default function Users({ session }) {
       {data?.length > 0 && (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Nombre</th>{data.some((u) => u.username) && <th>Usuario</th>}<th>Correo</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
             <tbody>
               {data.map((u) => {
                 const active = u.active !== false
                 return (
                   <tr key={u.id} className={active ? '' : 'dim'}>
-                    <td data-l="#">{u.id}</td><td data-l="Nombre">{u.name}</td><td data-l="Correo">{u.email}</td><td data-l="Teléfono">{u.phone || '-'}</td>
+                    <td data-l="#">{u.id}</td><td data-l="Nombre">{u.name}</td>{data.some((x) => x.username) && <td data-l="Usuario">{u.username || '-'}</td>}<td data-l="Correo">{u.email}</td><td data-l="Teléfono">{u.phone || '-'}</td>
                     <td data-l="Estado"><Badge value={active ? 'ACTIVO' : 'INACTIVO'} /></td>
                     <td className="actions">{active && String(u.id) !== String(session.id) && <button className="btn danger small" onClick={() => setDel(u)}>Desactivar</button>}</td>
                   </tr>
