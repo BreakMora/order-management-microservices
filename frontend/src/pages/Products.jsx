@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api, money } from '../api.js'
-import { Alert, Badge, Confirm, Modal, useBusy, useFlash, useLoad } from '../ui.jsx'
+import Icon from '../Icon.jsx'
+import { ProductImage } from '../ProductArt.jsx'
+import { Alert, Badge, Confirm, Empty, Modal, Skeleton, useBusy, useFlash, useLoad } from '../ui.jsx'
 
 const EMPTY = { name: '', description: '', price: '' }
 
@@ -32,16 +34,16 @@ export default function Products() {
   return (
     <section>
       <div className="row between">
-        <h2>Productos</h2>
+        <div><h2>Productos</h2><p className="muted">Crea, edita y desactiva productos del catálogo.</p></div>
         <div className="row">
           <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Ver inactivos</label>
-          <button className="btn primary" onClick={() => setForm({ ...EMPTY })}>+ Nuevo producto</button>
+          <button className="btn primary" onClick={() => setForm({ ...EMPTY })}><Icon name="plus" size={15} /> Nuevo producto</button>
         </div>
       </div>
       <Alert>{error}</Alert>
       {flash.node}
-      {loading && <p className="muted">Cargando…</p>}
-      {data && !data.length && <p className="muted">No hay productos.</p>}
+      {loading && !data && <Skeleton />}
+      {data && !data.length && <Empty kind="box" title="No hay productos" text="Crea el primer producto del catálogo." />}
       {data?.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -51,11 +53,11 @@ export default function Products() {
                 const active = p.active !== false
                 return (
                   <tr key={p.id} className={active ? '' : 'dim'}>
-                    <td data-l="#">{p.id}</td><td data-l="Nombre">{p.name}</td><td data-l="Descripción">{p.description}</td>
+                    <td data-l="#">{p.id}</td><td data-l="Nombre"><span className="with-thumb"><ProductImage name={p.name} size={40} />{p.name}</span></td><td data-l="Descripción">{p.description}</td>
                     <td data-l="Precio">{money(p.price)}</td>
                     <td data-l="Estado"><Badge value={active ? 'ACTIVO' : 'INACTIVO'} /></td>
                     <td className="actions">
-                      <button className="btn ghost small" onClick={() => setForm({ id: p.id, name: p.name, description: p.description || '', price: p.price })}>Editar</button>
+                      <button className="btn ghost small" onClick={() => setForm({ id: p.id, name: p.name, description: p.description || '', price: p.price })}><Icon name="edit" size={14} /> Editar</button>
                       {active && <button className="btn danger small" onClick={() => setDel(p)}>Desactivar</button>}
                     </td>
                   </tr>

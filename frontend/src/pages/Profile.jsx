@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-import { Alert, useBusy, useFlash, useLoad } from '../ui.jsx'
+import { Alert, Skeleton, useBusy, useFlash, useLoad } from '../ui.jsx'
 
 export default function Profile({ session }) {
   const { data, error, loading } = useLoad(() => api(`/users/${session.id}`), [session.id])
@@ -22,7 +22,7 @@ export default function Profile({ session }) {
     <section>
       <h2>Mi perfil</h2>
       <Alert>{error}</Alert>
-      {loading && <p className="muted">Cargando…</p>}
+      {loading && !data && <Skeleton />}
       {data && (
         <form className="card form" onSubmit={save}>
           {flash.node}

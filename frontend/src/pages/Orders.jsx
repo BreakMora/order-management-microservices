@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api, fmtDate, money, NEXT_STATUS, STATUS_ES } from '../api.js'
-import { Alert, Badge, Confirm, Modal, useFlash, useLoad } from '../ui.jsx'
+import Icon from '../Icon.jsx'
+import { ProductImage } from '../ProductArt.jsx'
+import { Alert, Badge, Confirm, Empty, Modal, Skeleton, Timeline, useFlash, useLoad } from '../ui.jsx'
 
 const LABEL = { CONFIRMED: 'Confirmar', SHIPPED: 'Enviar', DELIVERED: 'Entregar', CANCELLED: 'Cancelar' }
 
@@ -33,7 +35,7 @@ export default function Orders({ session }) {
     setPending(null)
     try {
       await api(`/orders/${order.id}/status`, { method: 'PATCH', body: { status } })
-      flash.ok(`Pedido #${order.id} → ${STATUS_ES[status]}`)
+      flash.ok(`Pedido #${order.id} ahora está ${STATUS_ES[status].toLowerCase()}`)
       setDetail(null); reload()
     } catch (e) { flash.fail(e) }
   }
@@ -47,11 +49,11 @@ export default function Orders({ session }) {
   const rows = [...(data || [])].sort((a, b) => b.id - a.id)
   return (
     <section>
-      <div className="row between"><h2>{isAdmin ? 'Todos los pedidos' : 'Mis pedidos'}</h2><button className="btn ghost small" onClick={reload}>Actualizar</button></div>
+      <div className="page-head"><div><h2>{isAdmin ? 'Todos los pedidos' : 'Mis pedidos'}</h2><p className="muted">{isAdmin ? 'Gestiona el estado de cada pedido.' : 'Consulta el estado y el detalle de tus pedidos.'}</p></div><button className="btn ghost small" onClick={reload}><Icon name="refresh" size={15} /> Actualizar</button></div>
       <Alert>{error}</Alert>
       {flash.node}
-      {loading && <p className="muted">Cargando…</p>}
-      {data && !data.length && <p className="muted">No hay pedidos.</p>}
+      {loading && !data && <Skeleton />}
+      {data && !data.length && <Empty kind="orders" title="Todavía no hay pedidos" text={isAdmin ? 'Cuando los clientes hagan pedidos aparecerán aquí.' : 'Arma tu primer pedido desde el catálogo.'} />}
       {rows.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -75,6 +77,7 @@ export default function Orders({ session }) {
         <Modal wide onClose={() => setDetail(null)}>
           <>
             <div className="row between"><h3>Pedido #{detail.id}</h3><Badge value={detail.status} /></div>
+            <Timeline status={detail.status} />
             <p className="muted">{fmtDate(detail.createdAt)}{isAdmin && ` · usuario ${uname(detail.userId)}`}</p>
             <div className="table-wrap">
               <table>
@@ -82,7 +85,7 @@ export default function Orders({ session }) {
                 <tbody>
                   {detail.items?.map((i, k) => (
                     <tr key={k}>
-                      <td data-l="Producto">{pname(i.productId)}</td><td data-l="Cant.">{i.quantity}</td>
+                      <td data-l="Producto"><span className="with-thumb"><ProductImage name={pname(i.productId)} size={36} />{pname(i.productId)}</span></td><td data-l="Cant.">{i.quantity}</td>
                       <td data-l="Precio unit.">{money(i.unitPrice)}</td><td data-l="Subtotal">{money(i.subtotal ?? i.unitPrice * i.quantity)}</td>
                     </tr>
                   ))}
