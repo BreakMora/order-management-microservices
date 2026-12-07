@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { STATUS_ES } from './api.js'
+import Icon from './Icon.jsx'
+import { EmptyArt } from './ProductArt.jsx'
 
 export function Alert({ kind = 'error', children, onClose }) {
   if (!children) return null
   return (
     <div className={`alert ${kind}`} role="alert">
-      <span>{children}</span>
-      {onClose && <button className="x" onClick={onClose} aria-label="Cerrar">×</button>}
+      <Icon name={kind === 'success' ? 'check' : kind === 'info' ? 'info' : 'alert'} size={16} />
+      <span className="grow">{children}</span>
+      {onClose && <button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="x" size={14} /></button>}
     </div>
   )
 }
@@ -65,11 +68,75 @@ export function useLoad(fn, deps = []) {
   return { data, error, loading, reload }
 }
 
+// Compatibilidad: los avisos de las pantallas salen como toasts
 export function useFlash() {
-  const [msg, setMsg] = useState(null)
-  const ok = (text) => setMsg({ kind: 'success', text })
-  const fail = (e) => setMsg({ kind: 'error', text: e.message || String(e) })
-  const clear = () => setMsg(null)
-  const node = msg && <Alert kind={msg.kind} onClose={clear}>{msg.text}</Alert>
-  return { ok, fail, clear, node }
+  const t = useToast()
+  return { ok: t.ok, fail: t.fail, clear: () => {}, node: null }
+}
+
+const ToastCtx = createContext({ ok: () => {}, fail: () => {} })
+export const useToast = () => useContext(ToastCtx)
+
+export function ToastProvider({ children }) {
+  const [list, setList] = useState([])
+  const seq = useRef(0)
+  const push = useCallback((kind, text) => {
+    const id = ++seq.current
+    setList((l) => [...l.slice(-3), { id, kind, text }])
+    setTimeout(() => setList((l) => l.filter((t) => t.id !== id)), kind === 'error' ? 7000 : 4000)
+  }, [])
+  const api = useRef({
+    ok: (text) => push('success', text),
+    fail: (e) => push('error', e?.message || String(e)),
+  }).current
+  return (
+    <ToastCtx.Provider value={api}>
+      {children}
+      <div className="toasts" aria-live="polite">
+        {list.map((t) => (
+          <div key={t.id} className={`toast ${t.kind}`} role="status">
+            <Icon name={t.kind === 'success' ? 'check' : 'alert'} size={18} />
+            <span className="grow">{t.text}</span>
+            <button className="x" aria-label="Cerrar" onClick={() => setList((l) => l.filter((x) => x.id !== t.id))}><Icon name="x" size={14} /></button>
+          </div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  )
+}
+
+export function Skeleton({ rows = 4, cards = false }) {
+  if (cards) {
+    return <div className="grid">{Array.from({ length: rows }, (_, i) => <div key={i} className="card sk-card"><div className="sk sk-img" /><div className="sk sk-line" /><div className="sk sk-line short" /></div>)}</div>
+  }
+  return <div className="card" aria-busy="true">{Array.from({ length: rows }, (_, i) => <div key={i} className="sk sk-row" />)}</div>
+}
+
+export function Empty({ kind = 'box', title, text, compact, children }) {
+  return (
+    <div className={compact ? 'empty compact' : 'empty'}>
+      <EmptyArt kind={kind} size={compact ? 96 : 140} />
+      <strong>{title}</strong>
+      {text && <p className="muted">{text}</p>}
+      {children}
+    </div>
+  )
+}
+
+const FLOW = ['CREATED', 'CONFIRMED', 'SHIPPED', 'DELIVERED']
+export function Timeline({ status }) {
+  if (status === 'CANCELLED') {
+    return <div className="timeline cancelled"><span className="dot"><Icon name="x" size={14} /></span><strong>Pedido cancelado</strong></div>
+  }
+  const at = FLOW.indexOf(status)
+  return (
+    <ol className="timeline">
+      {FLOW.map((s, i) => (
+        <li key={s} className={i < at ? 'done' : i === at ? 'current' : ''}>
+          <span className="dot">{i < at ? <Icon name="check" size={14} /> : i + 1}</span>
+          <span className="tl-label">{STATUS_ES[s]}</span>
+        </li>
+      ))}
+    </ol>
+  )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Alert, Badge, Confirm, useFlash, useLoad } from '../ui.jsx'
+import { Alert, Badge, Confirm, Empty, Skeleton, useFlash, useLoad } from '../ui.jsx'
 
 export default function Users({ session }) {
   const { data, error, loading, reload } = useLoad(() => api('/users'))
@@ -12,11 +12,11 @@ export default function Users({ session }) {
   }
   return (
     <section>
-      <h2>Usuarios</h2>
+      <div className="page-head"><div><h2>Usuarios</h2><p className="muted">Lista de usuarios y desactivación de cuentas.</p></div></div>
       <Alert>{error}</Alert>
       {flash.node}
-      {loading && <p className="muted">Cargando…</p>}
-      {data && !data.length && <p className="muted">No hay usuarios.</p>}
+      {loading && !data && <Skeleton />}
+      {data && !data.length && <Empty kind="users" title="No hay usuarios" text="Los usuarios registrados aparecerán aquí." />}
       {data?.length > 0 && (
         <div className="table-wrap">
           <table>
